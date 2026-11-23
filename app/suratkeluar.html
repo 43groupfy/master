@@ -55,6 +55,22 @@
         .loading-text-row { display: flex; justify-content: space-between; width: 100%; font-size: 14px; color: #718096; margin-bottom: 24px; }
         .loading-subtext { font-size: 14px; color: #718096; text-align: center; line-height: 1.5; }
 
+        /* Pengaturan & kunci tahun */
+        .banner-kunci { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+        .set-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .set-card { border: 1px solid #edf2f7; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+        .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 12px; }
+        .set-desc, .set-note { font-size: 12px; color: #718096; line-height: 1.5; }
+        .set-desc { margin-top: 2px; }
+        .set-note { margin: 4px 0 8px; }
+        .inp-num { width: 100%; padding: 10px 14px; font-size: 14px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; background: white; }
+        .switch { position: relative; display: block; width: 40px; height: 22px; flex: none; margin: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .switch span { position: absolute; inset: 0; background: #cbd5e0; border-radius: 22px; cursor: pointer; transition: background 0.2s; }
+        .switch span::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #ffffff; border-radius: 50%; transition: transform 0.2s; }
+        .switch input:checked + span { background: #59d033; }
+        .switch input:checked + span::before { transform: translateX(18px); }
+
         /* OPTIMASI TAMPILAN MOBILE BENTUK KARTU MAMPAT (TANPA LABEL) */
         @media (max-width: 768px) { 
             body { padding: 12px; }
@@ -206,7 +222,7 @@
                 <select id="filterTahun" onchange="loadData()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; font-weight: 600; color: #2d3748; cursor: pointer; background: white;">
                     <!-- Tahun dimuat otomatis -->
                 </select>
-                <button class="settings-btn" title="Pengaturan Data" onclick="mintaPasswordSettings()">
+                <button class="settings-btn" title="Pengaturan" onclick="bukaHalaman('pengaturan')">
                     <i class="fas fa-cog"></i>
                 </button>
             </div>
@@ -219,6 +235,7 @@
         </nav>
 
         <div id="halamanAgenda">
+        <div id="bannerKunci" class="banner-kunci hidden"></div>
         <form id="formSurat">
             <div class="grid-3">
                 <div class="form-group">
@@ -306,6 +323,96 @@
             </div>
         </div>
         </div><!-- /halamanAgenda -->
+
+		<div id="halamanPengaturan" class="hidden">
+            <!-- Gerbang password (diverifikasi server) -->
+            <div id="adminGate" style="max-width: 420px;">
+                <h3 class="main-title" style="margin-bottom: 8px;">Pengaturan</h3>
+                <p id="gateInfo" class="set-note" style="margin-bottom: 16px;">Halaman ini dilindungi password admin.</p>
+                <div class="form-group">
+                    <label id="gateLabel">Password Admin</label>
+                    <input type="password" id="adminPass" autocomplete="current-password">
+                </div>
+                <div class="form-group hidden" id="gateConfirmWrap">
+                    <label>Ulangi Password</label>
+                    <input type="password" id="adminPass2" autocomplete="new-password">
+                </div>
+                <div class="action-buttons" style="justify-content: flex-start;">
+                    <button class="btn-simpan" id="gateBtn" onclick="masukAdmin()">Masuk</button>
+                </div>
+            </div>
+
+            <div id="adminPanel" class="hidden">
+                <div class="set-head">
+                    <h3 class="main-title">Pengaturan</h3>
+                    <button class="btn-reset" onclick="keluarAdmin()">Keluar</button>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Backup Otomatis</div>
+                    <div class="set-row">
+                        <div>
+                            <label style="margin-bottom: 0;">Aktifkan backup otomatis</label>
+                            <div class="set-desc">Setiap backup menjadi file baru di Google Drive (tidak menimpa): satu salinan Google Sheets dan satu file JSON.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="cfgBackupAktif"><span></span></label>
+                    </div>
+                    <div class="grid-2" style="margin-top: 0;">
+                        <div class="form-group">
+                            <label>Frekuensi (hari)</label>
+                            <input type="number" id="cfgInterval" class="inp-num" min="1" max="365" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Jam backup</label>
+                            <select id="cfgJam"></select>
+                        </div>
+                    </div>
+                    <p class="set-note" id="infoBackup">Memuat...</p>
+                    <p class="set-note">Folder Drive: <a id="linkFolder" href="#" target="_blank" rel="noopener" class="hidden">Buka folder</a><span id="noFolder">belum dibuat (dibuat saat backup pertama)</span></p>
+                    <div class="action-buttons" style="justify-content: flex-start;">
+                        <button class="btn-reset" id="btnBackupNow" onclick="backupSekarang()"><i class="fas fa-cloud-arrow-up" style="margin-right: 8px;"></i>Backup Sekarang</button>
+                    </div>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Kunci Tahun</div>
+                    <div class="set-row" style="padding-bottom: 0;">
+                        <div>
+                            <label style="margin-bottom: 0;">Buka kunci tahun <span id="tahunLaluTeks"></span></label>
+                            <div class="set-desc">Saat nonaktif, input lewat web hanya untuk tahun berjalan dan tahun depan. Tahun sebelumnya hanya bisa dilihat; ubah langsung di spreadsheet. Aktifkan hanya jika perlu input surat tahun lalu, lalu matikan lagi.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="cfgBukaLalu"><span></span></label>
+                    </div>
+                </div>
+
+                <div class="action-buttons" style="margin-bottom: 16px;">
+                    <span id="statusSimpan" class="set-note" style="align-self: center; margin: 0;"></span>
+                    <button class="btn-simpan" id="btnSimpanCfg" onclick="simpanPengaturan()">Simpan Pengaturan</button>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Data Tahun <span id="tahunDataTeks"></span></div>
+                    <p class="set-note">Berlaku untuk tahun yang dipilih di halaman Nomor Surat. Impor dan reset ditolak server untuk tahun yang terkunci.</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        <button class="btn-action" style="background-color: #3182ce;" onclick="eksportData()"><i class="fas fa-file-export" style="margin-right: 8px;"></i>Ekspor (JSON)</button>
+                        <button class="btn-action" style="background-color: #38a169;" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import" style="margin-right: 8px;"></i>Impor (Timpa)</button>
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                        <button class="btn-danger" onclick="resetData()"><i class="fas fa-trash-alt" style="margin-right: 8px;"></i>Reset Data</button>
+                    </div>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Ganti Password Admin</div>
+                    <div class="grid-2" style="margin-top: 0;">
+                        <div class="form-group"><label>Password Lama</label><input type="password" id="pwLama" autocomplete="current-password"></div>
+                        <div class="form-group"><label>Password Baru</label><input type="password" id="pwBaru" autocomplete="new-password"></div>
+                    </div>
+                    <div class="action-buttons" style="justify-content: flex-start; margin-top: 0;">
+                        <button class="btn-reset" onclick="gantiPassword()">Ganti Password</button>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /halamanPengaturan -->
 
 		<div id="halamanTemplate" class="hidden">
             <!-- CARA EDIT: ganti href="#" dengan link file template (mis. link unduh Google Drive).
@@ -744,29 +851,6 @@
         </div>
     </div>
 
-    <!-- Modal Settings -->
-    <div id="modalSettings" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3 class="main-title" style="margin-bottom: 8px;">Pengaturan Data</h3>
-            <p style="font-size: 13px; color: #718096; margin-bottom: 24px;">Pilih aksi untuk data pada tahun yang aktif saat ini.</p>
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;">
-                <button class="btn-action" style="background-color: #3182ce; width: 100%;" onclick="eksportData()">
-                    <i class="fas fa-file-export" style="margin-right: 8px;"></i> Ekspor Data Tahun Ini (JSON)
-                </button>
-                <button class="btn-action" style="background-color: #38a169; width: 100%;" onclick="document.getElementById('importFile').click()">
-                    <i class="fas fa-file-import" style="margin-right: 8px;"></i> Impor Data (Timpa Tahun Ini)
-                </button>
-                <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
-                <button class="btn-danger" style="width: 100%;" onclick="resetData()">
-                    <i class="fas fa-trash-alt" style="margin-right: 8px;"></i> Reset Data Tahun Ini
-                </button>
-            </div>
-            <div class="action-buttons" style="margin-top: 24px;">
-                <button class="btn-reset" onclick="tutupModal('modalSettings')">Tutup</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal Password -->
     <div id="modalPass" class="modal-overlay hidden">
         <div class="modal-content">
@@ -817,10 +901,9 @@
     </div>
 
 <script>
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7kMV0MfoApBF3cDxTYbs7j5CU6oWQPc2vdlFg6KD_8eedN6TRV1xsMYoBseUV12Q/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQMDh75_c7SLPfbxneUO6Z0tN9miUYC83oc-HwZbsF8fi_HxSAUlz881Id1Mwlm9w/exec'; 
         const PASS_EDIT = "edit";
         const PASS_HAPUS = "hps";
-        const PASS_SETTINGS = "data";
         
         let agenda = [];
         let targetId = null, targetAksi = null;
@@ -875,6 +958,7 @@
                     }
                     return item;
                 });
+                terapkanInfoKunci(result);
                 renderTable();
             } catch (error) {
                 if (showLoading) alert("Gagal memuat data dari server. Periksa koneksi internet.");
@@ -888,7 +972,7 @@
             
             const maxUrut = agenda.length ? Math.max(...agenda.map(s => s.noUrut)) : 0;
             agenda.sort((a, b) => b.noUrut - a.noUrut).forEach(surat => {
-                const tombolHapus = (surat.noUrut === maxUrut) 
+                const tombolHapus = (surat.noUrut === maxUrut && !tahunTerkunci) 
                     ? `<button class="btn-icon btn-delete" title="Hapus" onclick="mintaPassword(${surat.noUrut}, 'hapus')"><i class="fas fa-trash"></i></button>`
                     : '';
                 
@@ -900,7 +984,7 @@
                         <td data-label="Tujuan">${surat.tujuan}</td>
                         <td data-label="Pembuat">${surat.pembuat || '-'}</td>
                         <td data-label="Aksi" style="text-align: center; white-space: nowrap;">
-                            <button class="btn-icon btn-edit" title="Edit" onclick="mintaPassword(${surat.noUrut}, 'edit')"><i class="fas fa-edit"></i></button>
+                            ${tahunTerkunci ? '<i class="fas fa-lock" title="Terkunci" style="color:#a0aec0"></i>' : '<button class="btn-icon btn-edit" title="Edit" onclick="mintaPassword(' + surat.noUrut + ', \'edit\')"><i class="fas fa-edit"></i></button>'}
                             ${tombolHapus}
                         </td>
                     </tr>
@@ -1029,7 +1113,7 @@
         // Karena aksi ini butuh waktu merombak semua data
         function resetData() {
             if(confirm("PERINGATAN!\nData TAHUN INI akan dihapus dari Google Sheets. Lanjutkan?")) {
-                tutupModal('modalSettings');
+                
                 kirimKeServer({ action: 'reset', tahun: document.getElementById('filterTahun').value }, true);
             }
         }
@@ -1043,7 +1127,7 @@
             a.href = url;
             a.download = `Agenda_Surat_${document.getElementById('filterTahun').value}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-            tutupModal('modalSettings');
+            
         }
 
         function importData(event) {
@@ -1055,7 +1139,7 @@
                     const importedData = JSON.parse(e.target.result);
                     if (Array.isArray(importedData)) {
                         if(confirm("PERINGATAN: Impor akan MENGHAPUS data tahun ini. Lanjutkan?")) {
-                            tutupModal('modalSettings');
+                            
                             kirimKeServer({ action: 'import', tahun: document.getElementById('filterTahun').value, data: importedData }, true);
                         }
                     } else { alert("Format tidak valid!"); }
@@ -1068,13 +1152,11 @@
         function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
         
-        function mintaPasswordSettings() { targetAksi = 'settings'; document.getElementById('labelOtorisasi').innerText = 'Masukkan Kode Akses'; document.getElementById('inputPass').value = ''; bukaModal('modalPass'); }
         function mintaPassword(id, aksi) { targetId = id; targetAksi = aksi; document.getElementById('labelOtorisasi').innerText = (aksi === 'edit') ? 'Masukkan Password Edit' : 'Masukkan Password Hapus'; document.getElementById('inputPass').value = ''; bukaModal('modalPass'); }
         
         function cekPassword() {
             const val = document.getElementById('inputPass').value;
-            if (targetAksi === 'settings') { if (val === PASS_SETTINGS) { tutupModal('modalPass'); bukaModal('modalSettings'); } else { alert("Kode akses salah!"); } }
-            else if (targetAksi === 'hapus') { if (val === PASS_HAPUS) { tutupModal('modalPass'); jalankanHapus(); } else { alert("Password salah!"); } }
+            if (targetAksi === 'hapus') { if (val === PASS_HAPUS) { tutupModal('modalPass'); jalankanHapus(); } else { alert("Password salah!"); } }
             else if (targetAksi === 'edit') { if (val === PASS_EDIT) { tutupModal('modalPass'); bukaModalEdit(); } else { alert("Password salah!"); } }
         }
 
@@ -1083,14 +1165,15 @@
         const TPL_NAMA = { naskah: 'Naskah Dinas', undangan: 'Surat Undangan', tugas: 'Surat Tugas' };
 
         function bukaHalaman(h) {
-            ['agenda', 'template', 'kode'].forEach(p => {
+            ['agenda', 'template', 'kode', 'pengaturan'].forEach(p => {
                 const id = p.charAt(0).toUpperCase() + p.slice(1);
                 document.getElementById('halaman' + id).classList.toggle('hidden', p !== h);
-                document.getElementById('tab' + id).classList.toggle('active', p === h);
+                const t = document.getElementById('tab' + id); if (t) t.classList.toggle('active', p === h);
             });
             document.getElementById('filterTahun').style.display = (h === 'agenda') ? '' : 'none';
             history.replaceState(null, '', h === 'agenda' ? location.pathname + location.search : '#' + h);
             window.scrollTo(0, 0);
+            if (h === 'pengaturan') siapkanPengaturan();
         }
 
         document.querySelectorAll('.btn-unduh').forEach(a => a.addEventListener('click', e => {
@@ -1138,7 +1221,127 @@
             });
         }
 
-        window.onload = () => { initDropdownTahun(); if (['#template', '#kode'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
+        // ===== PENGATURAN (ADMIN, DIVERIFIKASI SERVER) =====
+        let tahunTerkunci = false, modeSetup = false;
+        const ADM_KEY = 'adminToken';
+        const admEl = id => document.getElementById(id);
+        const admTampil = (id, on) => admEl(id).classList.toggle('hidden', !on);
+
+        function terapkanInfoKunci(r) {
+            tahunTerkunci = !!r.terkunci;
+            if (r.tahunMinInput) {
+                const min = r.tahunMinInput + '-01-01';
+                admEl('tglSurat').min = min;
+                admEl('editTgl').min = min;
+            }
+            const b = admEl('bannerKunci');
+            b.textContent = 'Tahun ' + r.tahun + ' terkunci: data hanya bisa dilihat. Perubahan dilakukan langsung di spreadsheet.';
+            b.classList.toggle('hidden', !tahunTerkunci);
+        }
+
+        async function apiAdmin(payload) {
+            try {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(Object.assign({ token: sessionStorage.getItem(ADM_KEY) }, payload)) });
+                const r = await res.json();
+                if (r.status === 'unauthorized') { sessionStorage.removeItem(ADM_KEY); tampilkanGerbang(r.message); }
+                return r;
+            } catch (e) { return { status: 'error', message: 'Gagal terhubung ke server.' }; }
+        }
+
+        async function siapkanPengaturan() {
+            admEl('tahunDataTeks').textContent = admEl('filterTahun').value;
+            const jam = admEl('cfgJam');
+            if (!jam.options.length) for (let i = 0; i < 24; i++) jam.add(new Option(String(i).padStart(2, '0') + ':00', i));
+            if (sessionStorage.getItem(ADM_KEY) && await muatPengaturan()) return;
+            tampilkanGerbang();
+        }
+
+        async function tampilkanGerbang(pesan) {
+            admTampil('adminGate', true); admTampil('adminPanel', false);
+            const r = await apiAdmin({ action: 'adminStatus' });
+            modeSetup = r.status === 'success' && r.adaPassword === false;
+            admEl('gateLabel').textContent = modeSetup ? 'Buat Password Admin (min. 6 karakter)' : 'Password Admin';
+            admEl('gateBtn').textContent = modeSetup ? 'Buat Password' : 'Masuk';
+            admEl('gateInfo').textContent = pesan || (modeSetup ? 'Belum ada password admin. Buat sekarang.' : 'Halaman ini dilindungi password admin.');
+            admTampil('gateConfirmWrap', modeSetup);
+        }
+
+        async function masukAdmin() {
+            const pw = admEl('adminPass').value;
+            if (!pw) return;
+            if (modeSetup) {
+                if (pw.length < 6) { alert('Password minimal 6 karakter.'); return; }
+                if (pw !== admEl('adminPass2').value) { alert('Konfirmasi password tidak sama.'); return; }
+            }
+            const btn = admEl('gateBtn'); btn.disabled = true;
+            const r = await apiAdmin({ action: modeSetup ? 'adminSetup' : 'adminLogin', password: pw });
+            btn.disabled = false;
+            if (r.status !== 'success') { alert(r.message || 'Gagal masuk.'); return; }
+            sessionStorage.setItem(ADM_KEY, r.token);
+            admEl('adminPass').value = ''; admEl('adminPass2').value = '';
+            await muatPengaturan();
+        }
+
+        async function muatPengaturan() {
+            const r = await apiAdmin({ action: 'adminGet' });
+            if (r.status !== 'success') return false;
+            const c = r.config;
+            admEl('cfgBackupAktif').checked = c.backupAktif;
+            admEl('cfgInterval').value = c.intervalHari;
+            admEl('cfgJam').value = c.jam;
+            admEl('cfgBukaLalu').checked = c.bukaTahunLalu;
+            admEl('tahunLaluTeks').textContent = r.tahunBerjalan - 1;
+            const L = r.lastBackup;
+            admEl('infoBackup').textContent = L
+                ? 'Backup terakhir: ' + L.waktu + ' (' + L.sumber + ') - ' + L.pesan
+                : 'Belum ada backup.';
+            const a = admEl('linkFolder');
+            if (r.folderUrl) a.href = r.folderUrl;
+            a.classList.toggle('hidden', !r.folderUrl);
+            admTampil('noFolder', !r.folderUrl);
+            admTampil('adminGate', false); admTampil('adminPanel', true);
+            return true;
+        }
+
+        async function simpanPengaturan() {
+            const btn = admEl('btnSimpanCfg'), st = admEl('statusSimpan');
+            btn.disabled = true; st.textContent = 'Menyimpan...';
+            const r = await apiAdmin({ action: 'adminSave', config: {
+                backupAktif: admEl('cfgBackupAktif').checked,
+                intervalHari: admEl('cfgInterval').value,
+                jam: admEl('cfgJam').value,
+                bukaTahunLalu: admEl('cfgBukaLalu').checked
+            }});
+            btn.disabled = false;
+            if (r.status === 'success') { st.textContent = 'Tersimpan.'; await muatPengaturan(); loadData(false); }
+            else { st.textContent = ''; alert(r.message || 'Gagal menyimpan.'); }
+        }
+
+        async function backupSekarang() {
+            const btn = admEl('btnBackupNow'), teks = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'Memproses...';
+            const r = await apiAdmin({ action: 'adminBackupNow' });
+            btn.disabled = false; btn.innerHTML = teks;
+            alert(r.message || 'Selesai.');
+            muatPengaturan();
+        }
+
+        async function gantiPassword() {
+            const lama = admEl('pwLama').value, baru = admEl('pwBaru').value;
+            if (!lama || baru.length < 6) { alert('Isi password lama dan password baru (min. 6 karakter).'); return; }
+            const r = await apiAdmin({ action: 'adminGantiPassword', passwordLama: lama, passwordBaru: baru });
+            if (r.status === 'success') {
+                sessionStorage.setItem(ADM_KEY, r.token);
+                admEl('pwLama').value = ''; admEl('pwBaru').value = '';
+                alert('Password berhasil diganti.');
+            } else { alert(r.message || 'Gagal mengganti password.'); }
+        }
+
+        function keluarAdmin() { sessionStorage.removeItem(ADM_KEY); tampilkanGerbang(); }
+
+        ['adminPass', 'adminPass2'].forEach(id => admEl(id).addEventListener('keydown', e => { if (e.key === 'Enter') masukAdmin(); }));
+
+        window.onload = () => { initDropdownTahun(); if (['#template', '#kode', '#pengaturan'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
     </script>
 </body>
 </html>

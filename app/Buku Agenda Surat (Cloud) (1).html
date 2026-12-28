@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Buku Agenda Surat (Cloud)</title>    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">    
+    <style>
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f8fafc; color: #334155; padding: 24px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); }
+        .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .main-title { font-size: 20px; font-weight: 700; color: #2d3748; }
+        .settings-btn { background: none; border: none; color: #4a5568; font-size: 22px; cursor: pointer; transition: color 0.2s, transform 0.2s; }
+        .settings-btn:hover { color: #2d3748; transform: rotate(45deg); }
+        .section-title { font-size: 13px; font-weight: 700; color: #2d3748; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 24px; margin-bottom: 16px; }
+        .required { color: #e53e3e; margin-left: 2px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 12px; }
+		.grid-perihal-pembuat { display: grid; grid-template-columns: 3fr 1fr; gap: 16px; margin-top: 12px; }
+        .grid-kode-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; align-items: start; }
+        .kode-search-wrap { position: relative; width: 100%; }
+        .kode-search-wrap input[type="text"] { padding-right: 32px; }
+        .kode-search-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; font-size: 12px; }
+        .kode-search-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); z-index: 40; }
+        .kode-search-item { padding: 9px 12px; font-size: 13px; color: #334155; cursor: pointer; border-bottom: 1px solid #f1f5f9; line-height: 1.35; }
+        .kode-search-item:last-child { border-bottom: none; }
+        .kode-search-item:hover, .kode-search-item.active { background: #e6f0f7; color: #104a6e; }
+        .kode-search-item .ks-code { font-weight: 700; color: #104a6e; margin-right: 4px; }
+        .kode-search-empty { padding: 10px 12px; font-size: 13px; color: #94a3b8; text-align: center; }
+        @media (max-width: 768px) { .grid-perihal-pembuat { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 6px; }
+        input[type="text"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 10px 14px; font-size: 14px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; background: white; }
+        input:focus, select:focus { border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15); }
+        .action-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+        button { font-family: inherit; }
+        .btn-simpan, .btn-action, .btn-reset, .btn-danger { color: #ffffff; border: none; padding: 10px 28px; font-weight: 700; font-size: 13px; border-radius: 6px; cursor: pointer; }
+        .btn-simpan { background-color: #59d033; } .btn-simpan:hover { background-color: #4eb92b; }
+        .btn-reset { background-color: #2590ff; } .btn-reset:hover { background-color: #1d7ee4; }
+        .btn-danger { background-color: #ef4444; } .btn-danger:hover { background-color: #dc2626; }
+        
+        .table-section { margin-top: 32px; border-top: 1px solid #edf2f7; padding-top: 24px; }
+        .table-responsive { width: 100%; overflow-x: auto; border: 1px solid #edf2f7; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        th, td { padding: 12px 14px; border: 1px solid #edf2f7; }
+        th { background-color: #f8fafc; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+        
+        /* Modal & UI Loading */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .modal-content { background: #ffffff; padding: 32px; border-radius: 12px; width: 400px; max-width: 90%; }
+        .hidden { display: none !important; }
+        .btn-icon { padding: 8px 12px; border-radius: 6px; color: white; cursor: pointer; border: none; font-size: 12px; margin: 0 2px; }
+        .btn-edit { background-color: #f59e0b; } .btn-edit:hover { background-color: #d97706; }
+        .btn-delete { background-color: #ef4444; } .btn-delete:hover { background-color: #dc2626; }
+        .readonly-prefix { font-weight: 700; color: #4a5568; background: #edf2f7; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 14px; }
+
+        #loadingOverlay { background-color: #f4f6f8; }
+        .loading-container { width: 400px; max-width: 90%; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .custom-spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top: 4px solid #104a6e; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 32px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .progress-bar-bg { width: 100%; height: 8px; background-color: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .progress-bar-fill { width: 85%; height: 100%; background-color: #104a6e; border-radius: 4px; transition: width 0.3s ease; }
+        .loading-text-row { display: flex; justify-content: space-between; width: 100%; font-size: 14px; color: #718096; margin-bottom: 24px; }
+        .loading-subtext { font-size: 14px; color: #718096; text-align: center; line-height: 1.5; }
+
+        /* Pengaturan & kunci tahun */
+        .banner-kunci { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+        .set-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .set-card { border: 1px solid #edf2f7; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+        .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 12px; }
+        .set-desc, .set-note { font-size: 12px; color: #718096; line-height: 1.5; }
+        .set-desc { margin-top: 2px; }
+        .set-note { margin: 4px 0 8px; }
+        .inp-num { width: 100%; padding: 10px 14px; font-size: 14px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; background: white; }
+        .switch { position: relative; display: block; width: 40px; height: 22px; flex: none; margin: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .switch span { position: absolute; inset: 0; background: #cbd5e0; border-radius: 22px; cursor: pointer; transition: background 0.2s; }
+        .switch span::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #ffffff; border-radius: 50%; transition: transform 0.2s; }
+        .switch input:checked + span { background: #59d033; }
+        .switch input:checked + span::before { transform: translateX(18px); }
+
+        /* OPTIMASI TAMPILAN MOBILE BENTUK KARTU MAMPAT (TANPA LABEL) */
+        @media (max-width: 768px) { 
+            body { padding: 12px; }
+            .container { padding: 16px; }
+            .grid-3, .grid-2 { grid-template-columns: 1fr; } 
+            
+            .table-responsive { border: none; background: transparent; overflow: visible; }
+            table { border: none; }
+            thead { display: none; }
+            
+            tbody tr { 
+                display: flex; 
+                flex-direction: column; 
+                border: 1px solid #e2e8f0; 
+                border-radius: 8px; 
+                margin-bottom: 12px; /* Jarak antar kartu lebih sempit */
+                padding: 12px; 
+                background: #fff;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+                position: relative; /* Agar tanggal bisa ditaruh di pojok */
+            }
+            
+            tbody td { 
+                display: block; 
+                text-align: left; 
+                padding: 2px 0; /* Jarak antar teks sangat mampat */
+                border: none; 
+            }
+
+            /* 1. Tanggal ditaruh di pojok kanan atas */
+            tbody td[data-label="Tanggal"] {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                font-size: 11px;
+                color: #64748b;
+                font-weight: 500;
+            }
+
+            /* 2. Nomor Surat jadi tajuk utama */
+            tbody td[data-label="Nomor"] { 
+                font-size: 14px; 
+                color: #0f172a; 
+                font-weight: 700;
+                padding-right: 75px; /* Supaya tidak menabrak tanggal */
+            }
+
+            /* 3. Perihal */
+            tbody td[data-label="Perihal"] {
+                font-size: 13px;
+                font-weight: 600;
+                color: #334155;
+            }
+
+            /* 4. Tujuan & 5. Pembuat dibuat lebih kecil & menyatu */
+            tbody td[data-label="Tujuan"] {
+                font-size: 12px;
+                color: #475569;
+            }
+            
+            tbody td[data-label="Pembuat"] {
+                font-size: 12px;
+                color: #94a3b8;
+            }
+
+            /* 6. Aksi (Tombol Edit/Hapus) di bawah dengan garis batas tipis */
+            tbody td[data-label="Aksi"] { 
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 8px;
+                padding-top: 8px;
+                border-top: 1px dashed #e2e8f0;
+            }
+        }
+
+        /* ===== TAB & HALAMAN TEMPLATE ===== */
+        :root { --safe-b: env(safe-area-inset-bottom, 0px); }
+        html { -webkit-text-size-adjust: 100%; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 8px; border-bottom: 1px solid #edf2f7; }
+        .tab { background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 16px; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .tab.active { color: #104a6e; border-bottom-color: #104a6e; }
+        .tpl-note { font-size: 13px; color: #64748b; margin-bottom: 4px; }
+        .tpl-group { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; margin: 20px 0 10px; }
+        .tpl-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; }
+        .tpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        @media (max-width: 1000px) { .tpl-groups { grid-template-columns: 1fr; } }
+        .tpl-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .tpl-top { display: flex; align-items: center; gap: 12px; }
+        .tpl-ico { width: 44px; height: 44px; border-radius: 10px; background: #e6f0f7; color: #104a6e; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .tpl-title { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+        .tpl-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; margin-top: 4px; }
+        .badge-ketua { background: #dbeafe; color: #1d4ed8; } .badge-sekretaris { background: #dcfce7; color: #15803d; }
+        .tpl-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
+        .btn-unduh { background: #104a6e; color: #fff; border: none; border-radius: 8px; padding: 11px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-unduh { text-decoration: none; }
+        .btn-unduh:hover { background: #0c3a57; }
+        .tab { white-space: nowrap; }
+        tbody td { overflow-wrap: anywhere; }
+        #tabelKode td:first-child { white-space: nowrap; color: #104a6e; font-weight: 600; }
+        #tabelKode .kode-grp td { background: #104a6e; color: #fff; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+        #tabelKode .kode-l2 td { background: #f1f5f9; }
+        #tabelKode tbody tr[data-s] td:first-child { padding-left: 34px; font-weight: 500; color: #475569; position: relative; }
+        #tabelKode tbody tr[data-s] td:first-child::before { content: ''; position: absolute; left: 18px; top: 50%; width: 8px; height: 8px; border-left: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; transform: translateY(-75%); }
+        #tabelKode .kode-l2 td:last-child { font-weight: 600; }
+
+        /* ===== PERBAIKAN MOBILE ===== */
+        @media (max-width: 768px) {
+            body { padding: 0; background: #fff; }
+            .container { border-radius: 0; box-shadow: none; padding: 0 14px calc(20px + var(--safe-b)); min-height: 100vh; }
+            .header-container { position: sticky; top: 0; z-index: 20; background: #fff; margin: 0 -14px 4px; padding: 12px 14px; border-bottom: 1px solid #edf2f7; gap: 8px; }
+            .header-container > div { gap: 6px !important; }
+            .main-title { font-size: 17px; }
+            #filterTahun { padding: 8px 10px !important; font-size: 13px !important; }
+            .settings-btn { width: 40px; height: 40px; }
+            .tabs { margin: 0 -14px 12px; padding: 0 14px; }
+            .tab { flex: 1; justify-content: center; padding: 12px 4px; font-size: 12px; gap: 6px; }
+            input[type="text"], input[type="password"], input[type="date"], select, textarea { font-size: 16px; padding: 12px 14px; min-height: 46px; }
+            label { font-size: 13px; }
+            .grid-3, .grid-2, .grid-perihal-pembuat { gap: 0; margin-top: 0; }
+            .grid-kode-3 { grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+            .grid-kode-3 select, .grid-kode-3 .kode-search-wrap input[type="text"] { padding: 10px 6px; font-size: 13px; min-height: 44px; min-width: 0; }
+            .kode-search-wrap input[type="text"] { padding-right: 22px !important; }
+            .kode-search-caret { right: 8px; }
+            .kode-search-list { min-width: 240px; }
+            #formSurat .action-buttons { margin-top: 8px; }
+            #formSurat .btn-simpan { width: 100%; padding: 14px; font-size: 14px; }
+            .table-section { margin-top: 20px; padding-top: 16px; }
+            .tpl-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .tpl-card { padding: 12px; gap: 10px; }
+            .tpl-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .tpl-ico { width: 38px; height: 38px; font-size: 17px; }
+            .tpl-title { font-size: 13px; }
+            .tpl-desc { font-size: 11px; }
+            #halamanKode .table-responsive { border: 1px solid #edf2f7; overflow-x: auto; }
+            #tabelKode thead { display: table-header-group; }
+            #tabelKode tbody tr { display: table-row; border: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+            #tabelKode tbody td { display: table-cell; padding: 12px 14px; border: 1px solid #edf2f7; font-size: 13px; }
+            .btn-unduh { padding: 13px; }
+            .btn-icon { min-width: 42px; min-height: 40px; }
+            .modal-overlay { align-items: flex-end; }
+            #loadingOverlay { align-items: center; }
+            .modal-content { width: 100%; max-width: 100%; border-radius: 16px 16px 0 0; padding: 22px 18px calc(18px + var(--safe-b)); max-height: 92vh; overflow-y: auto; }
+            .modal-content .action-buttons button { flex: 1; padding: 13px; }
+            .btn-action, .btn-danger { padding: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <h2 class="main-title" style="margin-bottom: 0;">Buku Agenda Surat</h2>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <select id="filterTahun" onchange="loadData()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; font-weight: 600; color: #2d3748; cursor: pointer; background: white;">
+                    <!-- Tahun dimuat otomatis -->
+                </select>
+                <button class="settings-btn" title="Pengaturan" onclick="bukaHalaman('pengaturan')">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+        
+        <nav class="tabs">
+            <button class="tab active" id="tabAgenda" onclick="bukaHalaman('agenda')"><i class="fas fa-book"></i> Nomor Surat</button>
+            <button class="tab" id="tabTemplate" onclick="bukaHalaman('template')"><i class="fas fa-file-arrow-down"></i> Template Surat</button>
+            <button class="tab" id="tabKode" onclick="bukaHalaman('kode')"><i class="fas fa-hashtag"></i> Kode Surat</button>
+        </nav>
+
+        <div id="halamanAgenda">
+        <div id="bannerKunci" class="banner-kunci hidden"></div>
+        <form id="formSurat">
+            <div class="grid-2" style="margin-top: 0;">
+                <div class="form-group">
+                    <label>Tanggal Surat <span class="required">*</span></label>
+                    <input type="date" id="tglSurat" required>
+                </div>
+                <div class="form-group">
+                    <label>Alamat Tujuan <span class="required">*</span></label>
+                    <input type="text" id="tujuan" placeholder="Contoh: Bawaslu Kabupaten Jombang" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Identitas Surat <span class="required">*</span></label>
+                <div class="grid-kode-3">
+                    <div class="kode-search-wrap" id="kodeSearchWrap">
+                        <input type="hidden" id="kodeSurat" value="">
+                        <input type="text" id="kodeSuratSearch" placeholder="-- Cari Kode Surat --" autocomplete="off" required onfocus="bukaDropdownKode()" oninput="filterDropdownKode()">
+                        <i class="fas fa-chevron-down kode-search-caret"></i>
+                        <div class="kode-search-list hidden" id="kodeSearchList"></div>
+                    </div>
+                    <select id="jenisSurat" required>
+                        <option value="">-- Jenis Surat --</option>
+                        <option value="SD">SD - Surat Dinas</option>
+                        <option value="ST">ST - Surat Tugas</option>
+                        <option value="Und">Und - Undangan</option>
+                        <option value="Ket">Ket - Keterangan</option>
+                        <option value="ND">ND - Nota Dinas</option>
+                    </select>
+                    <select id="subBagian" required>
+                        <option value="">-- Subbagian --</option>
+                        <option value="1">1 - KUL</option>
+                        <option value="2">2 - Tekhum</option>
+                        <option value="3">3 - Rendatin</option>
+                        <option value="4">4 - Parmas SDM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-perihal-pembuat">
+                <div class="form-group">
+                    <label>Perihal Isi Surat <span class="required">*</span></label>
+                    <input type="text" id="perihal" placeholder="Contoh: Undangan Rapat Pleno PDPB Triwulan IV Tahun 2026" required>
+                </div>
+                <div class="form-group">
+                    <label>Pembuat <span class="required">*</span></label>
+                    <select id="pembuat" required>
+                        <option value="">-- Pilih Pembuat --</option>
+                        <!-- Urutan Tetap -->
+                        <option value="Mochamad Arifuddin">Mochamad Arifuddin</option>
+                        <option value="Heri Subagyo">Heri Subagyo</option>
+                        <option value="Dina Triasmadji">Dina Triasmadji</option>
+                        <option value="Fajar Bayu">Fajar Bayu</option>
+                        <option value="Bintang Fajar">Bintang Fajar</option>
+                        
+                        <!-- Urutan Abjad -->
+                        <option value="Affrianto Syahputra">Affrianto Syahputra</option>
+                        <option value="Agung Sulistiyono">Agung Sulistiyono</option>
+                        <option value="Ahmad Khoiri">Ahmad Khoiri</option>
+                        <option value="Alfan Fadhli">Alfan Fadhli</option>
+                        <option value="Aniisah Eka">Aniisah Eka</option>
+                        <option value="Anisa Prasasti">Anisa Prasasti</option>
+                        <option value="Ayu Putri">Ayu Putri</option>
+                        <option value="Burhani Agus">Burhani Agus</option>
+                        <option value="Dedi Setiawan">Dedi Setiawan</option>
+                        <option value="Deni Bagus">Deni Bagus</option>
+                        <option value="Eka Restu">Eka Restu</option>
+                        <option value="Era Repsi">Era Repsi</option>
+                        <option value="Ermawati Puspita">Ermawati Puspita</option>
+                        <option value="Febry Nur">Febry Nur</option>
+                        <option value="Kuncoro">Kuncoro</option>
+                        <option value="Mochammad Anas">Mochammad Anas</option>
+                        <option value="Muhammad Havian">Muhammad Havian</option>
+                        <option value="Muhammad Henry">Muhammad Henry</option>
+                        <option value="Nila Febri">Nila Febri</option>
+                        <option value="Ninil Anggraini">Ninil Anggraini</option>
+                        <option value="Rifky Eka">Rifky Eka</option>
+                        <!-- <option value="Riswandha Cahyo">Riswandha Cahyo</option> -->
+                        <option value="Rudy Harmoko">Rudy Harmoko</option>
+                        <option value="Septian Tri">Septian Tri</option>
+                        <option value="Soni Ristawan">Soni Ristawan</option>
+                        <option value="Sugiyanto">Sugiyanto</option>
+                        <option value="Syihabur Rodlil">Syihabur Rodlil</option>
+                        <option value="Tatang Aditya">Tatang Aditya</option>
+                    </select>
+                </div>
+            </div>
+			<div class="action-buttons">
+                <button type="submit" class="btn-simpan">Simpan & Ambil Nomor</button>
+            </div>
+        </form>
+
+        <div class="table-section">
+            <h3 class="section-title">Daftar Agenda</h3>
+            <div class="table-responsive">
+                <table id="tabelSurat">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Tanggal</th>
+                            <th style="width: 18%;">Nomor</th>
+                            <th style="width: 29%;">Perihal</th>
+                            <th style="width: 18%;">Tujuan</th>
+                            <th style="width: 13%;">Pembuat</th>
+                            <th style="width: 12%; text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        </div><!-- /halamanAgenda -->
+
+		<div id="halamanPengaturan" class="hidden">
+            <!-- Gerbang password (diverifikasi server) -->
+            <div id="adminGate" style="max-width: 420px;">
+                <h3 class="main-title" style="margin-bottom: 8px;">Pengaturan</h3>
+                <p id="gateInfo" class="set-note" style="margin-bottom: 16px;">Halaman ini dilindungi password admin.</p>
+                <div class="form-group">
+                    <label id="gateLabel">Password Admin</label>
+                    <input type="password" id="adminPass" autocomplete="current-password">
+                </div>
+                <div class="form-group hidden" id="gateConfirmWrap">
+                    <label>Ulangi Password</label>
+                    <input type="password" id="adminPass2" autocomplete="new-password">
+                </div>
+                <div class="action-buttons" style="justify-content: flex-start;">
+                    <button class="btn-simpan" id="gateBtn" onclick="masukAdmin()">Masuk</button>
+                </div>
+            </div>
+
+            <div id="adminPanel" class="hidden">
+                <div class="set-head">
+                    <h3 class="main-title">Pengaturan</h3>
+                    <button class="btn-reset" onclick="keluarAdmin()">Keluar</button>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Backup Otomatis</div>
+                    <div class="set-row">
+                        <div>
+                            <label style="margin-bottom: 0;">Aktifkan backup otomatis</label>
+                            <div class="set-desc">Setiap backup menjadi file baru di Google Drive (tidak menimpa): satu salinan Google Sheets dan satu file JSON.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="cfgBackupAktif"><span></span></label>
+                    </div>
+                    <div class="grid-2" style="margin-top: 0;">
+                        <div class="form-group">
+                            <label>Frekuensi (hari)</label>
+                            <input type="number" id="cfgInterval" class="inp-num" min="1" max="365" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Jam backup</label>
+                            <select id="cfgJam"></select>
+                        </div>
+                    </div>
+                    <p class="set-note" id="infoBackup">Memuat...</p>
+                    <p class="set-note">Folder Drive: <a id="linkFolder" href="#" target="_blank" rel="noopener" class="hidden">Buka folder</a><span id="noFolder">belum dibuat (dibuat saat backup pertama)</span></p>
+                    <div class="action-buttons" style="justify-content: flex-start;">
+                        <button class="btn-reset" id="btnBackupNow" onclick="backupSekarang()"><i class="fas fa-cloud-arrow-up" style="margin-right: 8px;"></i>Backup Sekarang</button>
+                    </div>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Kunci Tahun</div>
+                    <div class="set-row" style="padding-bottom: 0;">
+                        <div>
+                            <label style="margin-bottom: 0;">Buka kunci tahun <span id="tahunLaluTeks"></span></label>
+                            <div class="set-desc">Saat nonaktif, input lewat web hanya untuk tahun berjalan dan tahun depan. Tahun sebelumnya hanya bisa dilihat; ubah langsung di spreadsheet. Aktifkan hanya jika perlu input surat tahun lalu, lalu matikan lagi.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="cfgBukaLalu"><span></span></label>
+                    </div>
+                </div>
+
+                <div class="action-buttons" style="margin-bottom: 16px;">
+                    <span id="statusSimpan" class="set-note" style="align-self: center; margin: 0;"></span>
+                    <button class="btn-simpan" id="btnSimpanCfg" onclick="simpanPengaturan()">Simpan Pengaturan</button>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Data Tahun <span id="tahunDataTeks"></span></div>
+                    <p class="set-note">Berlaku untuk tahun yang dipilih di halaman Nomor Surat. Impor dan reset ditolak server untuk tahun yang terkunci.</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        <button class="btn-action" style="background-color: #3182ce;" onclick="eksportData()"><i class="fas fa-file-export" style="margin-right: 8px;"></i>Ekspor (JSON)</button>
+                        <button class="btn-action" style="background-color: #38a169;" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import" style="margin-right: 8px;"></i>Impor (Timpa)</button>
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                        <button class="btn-danger" onclick="resetData()"><i class="fas fa-trash-alt" style="margin-right: 8px;"></i>Reset Data</button>
+                    </div>
+                </div>
+
+                <div class="set-card">
+                    <div class="section-title" style="margin-top: 0;">Ganti Password Admin</div>
+                    <div class="grid-2" style="margin-top: 0;">
+                        <div class="form-group"><label>Password Lama</label><input type="password" id="pwLama" autocomplete="current-password"></div>
+                        <div class="form-group"><label>Password Baru</label><input type="password" id="pwBaru" autocomplete="new-password"></div>
+                    </div>
+                    <div class="action-buttons" style="justify-content: flex-start; margin-top: 0;">
+                        <button class="btn-reset" onclick="gantiPassword()">Ganti Password</button>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /halamanPengaturan -->
+
+		<div id="halamanTemplate" class="hidden">
+            <!-- CARA EDIT: ganti href="#" dengan link file template (mis. link unduh Google Drive).
+                 Jika href tetap "#", template dasar Arial dibuat otomatis. Salin satu blok .tpl-card untuk menambah card baru. -->
+            <div class="tpl-groups">
+                <div class="tpl-group-box">
+                    <div class="tpl-group">Naskah Dinas</div>
+                    <div class="tpl-grid">
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-file-lines"></i></div>
+                        <div><div class="tpl-title">Naskah Dinas Ketua</div><span class="tpl-badge badge-ketua">Ketua</span></div>
+                    </div>
+                    <div class="tpl-desc">Surat dinas umum.</div>
+                    <a class="btn-unduh" data-tpl="naskah-ketua" href="https://docs.google.com/document/d/1FwcB6EiU51XJlKifWU34TzRYg8UXvfP8/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-file-lines"></i></div>
+                        <div><div class="tpl-title">Naskah Dinas Sekretaris</div><span class="tpl-badge badge-sekretaris">Sekretaris</span></div>
+                    </div>
+                    <div class="tpl-desc">Surat dinas umum.</div>
+                    <a class="btn-unduh" data-tpl="naskah-sekretaris" href="https://docs.google.com/document/d/1YgrHLWfmWMmFfilOzijPF3zvnrVeorAK/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                    </div>
+                </div>
+                <div class="tpl-group-box">
+                    <div class="tpl-group">Surat Undangan</div>
+                    <div class="tpl-grid">
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-envelope-open-text"></i></div>
+                        <div><div class="tpl-title">Surat Undangan Ketua</div><span class="tpl-badge badge-ketua">Ketua</span></div>
+                    </div>
+                    <div class="tpl-desc">Undangan rapat/kegiatan.</div>
+                    <a class="btn-unduh" data-tpl="undangan-ketua" href="https://docs.google.com/document/d/1BQ5ykHZyswHuiI6753tXQFLo7CYg_ZnD/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-envelope-open-text"></i></div>
+                        <div><div class="tpl-title">Surat Undangan Sekretaris</div><span class="tpl-badge badge-sekretaris">Sekretaris</span></div>
+                    </div>
+                    <div class="tpl-desc">Undangan rapat/kegiatan.</div>
+                    <a class="btn-unduh" data-tpl="undangan-sekretaris" href="https://docs.google.com/document/d/1gA6o-8ujCS_wtmexmM8FBLjw87NQKIG5/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                    </div>
+                </div>
+                <div class="tpl-group-box">
+                    <div class="tpl-group">Surat Tugas</div>
+                    <div class="tpl-grid">
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-user-check"></i></div>
+                        <div><div class="tpl-title">Surat Tugas Ketua</div><span class="tpl-badge badge-ketua">Ketua</span></div>
+                    </div>
+                    <div class="tpl-desc">Penugasan pegawai.</div>
+                    <a class="btn-unduh" data-tpl="tugas-ketua" href="https://docs.google.com/document/d/1OzEazePVbnMTC3c0Wrx76yOlNy0cF2nd/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                <div class="tpl-card">
+                    <div class="tpl-top">
+                        <div class="tpl-ico"><i class="fas fa-user-check"></i></div>
+                        <div><div class="tpl-title">Surat Tugas Sekretaris</div><span class="tpl-badge badge-sekretaris">Sekretaris</span></div>
+                    </div>
+                    <div class="tpl-desc">Penugasan pegawai.</div>
+                    <a class="btn-unduh" data-tpl="tugas-sekretaris" href="https://docs.google.com/document/d/1X9wMBBZIY6zt8XcMwaFjOJeEcwZnYfZG/export?format=docx"><i class="fas fa-download"></i> Unduh</a>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+		
+        <div id="halamanKode" class="hidden">
+            <h3 class="section-title" style="margin-top: 8px;">Kode Klasifikasi Arsip</h3>
+            <input type="text" id="cariKode" placeholder="Cari kode atau keterangan..." oninput="cariKode()" style="margin-bottom: 12px;">
+            <div class="table-responsive">
+                <table id="tabelKode">
+                    <thead><tr><th style="width: 30%;">Kode</th><th>Keterangan</th></tr></thead>
+                    <tbody>
+                        <!-- Sumber: Keputusan KPU No. 1257 Tahun 2024, Lampiran I. Salin satu baris untuk menambah kode -->
+                        <tr class="kode-grp"><td colspan="2">PP &ndash; Persiapan Pemilu atau Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.01</td><td>Perencanaan Program dan Anggaran</td></tr>
+                        <tr data-s="Perencanaan Program dan Anggaran"><td>PP.01.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Perencanaan Program dan Anggaran"><td>PP.01.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.02</td><td>Penataan Organisasi</td></tr>
+                        <tr data-s="Penataan Organisasi"><td>PP.02.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Penataan Organisasi"><td>PP.02.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.03</td><td>Pendaftaran Pemantau dan Pemantauan</td></tr>
+                        <tr data-s="Pendaftaran Pemantau dan Pemantauan"><td>PP.03.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Pendaftaran Pemantau dan Pemantauan"><td>PP.03.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.04</td><td>Pembentukan Badan Penyelenggara</td></tr>
+                        <tr data-s="Pembentukan Badan Penyelenggara"><td>PP.04.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Pembentukan Badan Penyelenggara"><td>PP.04.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.05</td><td>Rapat Kerja dan Rapat Koordinasi di Setiap Tingkatan</td></tr>
+                        <tr data-s="Rapat Kerja dan Rapat Koordinasi di Setiap Tingkatan"><td>PP.05.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Rapat Kerja dan Rapat Koordinasi di Setiap Tingkatan"><td>PP.05.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.06</td><td>Sosialisasi, Bimbingan Teknis, Penyuluhan, Publikasi, dan Pendidikan Pemilih</td></tr>
+                        <tr data-s="Sosialisasi, Bimbingan Teknis, Penyuluhan, Publikasi, dan Pendidikan Pemilih"><td>PP.06.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Sosialisasi, Bimbingan Teknis, Penyuluhan, Publikasi, dan Pendidikan Pemilih"><td>PP.06.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.07</td><td>Pengelolaan Data dan Informasi</td></tr>
+                        <tr data-s="Pengelolaan Data dan Informasi"><td>PP.07.1</td><td>Pemilu</td></tr>
+                        <tr data-s="Pengelolaan Data dan Informasi"><td>PP.07.2</td><td>Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PP.08</td><td>Logistik Penyelenggaraan Pemilu</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilu"><td>PP.08.1</td><td>Pengelolaan Data dan Dokumentasi Kebutuhan Sarana Pemilu</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilu"><td>PP.08.2</td><td>Standar Barang/Jasa Sarana dan Prasarana Pemilu</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilu"><td>PP.08.3</td><td>Administrasi dan Alokasi Sarana dan Prasarana Pemilu</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilu"><td>PP.08.4</td><td>Distribusi Sarana dan Prasarana Pemilu (Angkutan Reguler/Non Reguler)</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilu"><td>PP.08.5</td><td>Penyimpanan Sarana Pemilu</td></tr>
+                        <tr class="kode-l2"><td>PP.09</td><td>Logistik Penyelenggaraan Pemilihan</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilihan"><td>PP.09.1</td><td>Pengelolaan Data dan Dokumentasi Kebutuhan Sarana Pemilihan</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilihan"><td>PP.09.2</td><td>Standar Barang/Jasa Sarana dan Prasarana Pemilihan</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilihan"><td>PP.09.3</td><td>Administrasi dan Alokasi Sarana dan Prasarana Pemilihan</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilihan"><td>PP.09.4</td><td>Distribusi Sarana dan Prasarana Pemilihan (Angkutan Reguler/Non Reguler)</td></tr>
+                        <tr data-s="Logistik Penyelenggaraan Pemilihan"><td>PP.09.5</td><td>Penyimpanan Sarana Pemilihan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PL &ndash; Pelaksanaan Pemilu atau Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PL.01</td><td>Pelaksanaan Pemilu</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.1</td><td>Pendaftaran, Verifikasi dan Penetapan Peserta Pemilu</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.2</td><td>Pemutakhiran Data Pemilih dan Penyusunan Daftar Pemilih</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.3</td><td>Penetapan Jumlah Kursi dan Penetapan Daerah Pemilihan</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.4</td><td>Pencalonan</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.5</td><td>Penetapan Calon Anggota DPR, DPD, DPRD dan Pasangan Calon Presiden dan Wakil Presiden serta Penetapan Nomor Urut</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.6</td><td>Kampanye</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.7</td><td>Dana Kampanye</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.8</td><td>Pemungutan, Penghitungan, dan Rekapitulasi Hasil Penghitungan Perolehan Suara</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.9</td><td>Penetapan Calon Terpilih</td></tr>
+                        <tr data-s="Pelaksanaan Pemilu"><td>PL.01.10</td><td>Sumpah/Janji Anggota DPR, DPD, DPRD, Presiden dan Wakil Presiden</td></tr>
+                        <tr class="kode-l2"><td>PL.02</td><td>Pelaksanaan Pemilihan</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.1</td><td>Pemutakhiran dan Penyusunan Daftar Pemilih</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.2</td><td>Pencalonan</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.3</td><td>Penetapan Pasangan Calon Gubernur dan Wakil Gubernur, Bupati dan Wakil Bupati, serta Walikota dan Wakil Walikota dan Penetapan Nomor Urut</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.4</td><td>Kampanye</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.5</td><td>Dana Kampanye</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.6</td><td>Pemungutan, Penghitungan Suara, dan Rekapitulasi Hasil Penghitungan Perolehan Suara</td></tr>
+                        <tr data-s="Pelaksanaan Pemilihan"><td>PL.02.7</td><td>Penetapan Calon Terpilih</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PY &ndash; Penyelesaian Pemilu atau Pemilihan</td></tr>
+                        <tr class="kode-l2"><td>PY.01</td><td>Penyelesaian Pemilu</td></tr>
+                        <tr data-s="Penyelesaian Pemilu"><td>PY.01.1</td><td>Sengketa Pemilu</td></tr>
+                        <tr data-s="Penyelesaian Pemilu"><td>PY.01.2</td><td>Penyusunan Laporan Keuangan Penyelenggaraan Pemilu</td></tr>
+                        <tr data-s="Penyelesaian Pemilu"><td>PY.01.3</td><td>Pengelolaan Arsip Penyelenggaraan Pemilu</td></tr>
+                        <tr data-s="Penyelesaian Pemilu"><td>PY.01.4</td><td>Penyusunan Dokumentasi Penyelenggaraan Pemilu</td></tr>
+                        <tr data-s="Penyelesaian Pemilu"><td>PY.01.5</td><td>Evaluasi dan Pelaporan Penyelenggaraan Pemilu</td></tr>
+                        <tr class="kode-l2"><td>PY.02</td><td>Penyelesaian Pemilihan</td></tr>
+                        <tr data-s="Penyelesaian Pemilihan"><td>PY.02.1</td><td>Sengketa Pemilihan</td></tr>
+                        <tr data-s="Penyelesaian Pemilihan"><td>PY.02.2</td><td>Evaluasi dan Pelaporan Penyelenggaraan Pemilihan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PAW &ndash; Penggantian Antar Waktu</td></tr>
+                        <tr class="kode-l2"><td>PAW.01</td><td>Penggantian Antar Waktu dan Pengisian Anggota DPR, DPD, dan DPRD</td></tr>
+                        <tr data-s="Penggantian Antar Waktu dan Pengisian Anggota DPR, DPD, dan DPRD"><td>PAW.01.1</td><td>Penggantian Antar Waktu</td></tr>
+                        <tr data-s="Penggantian Antar Waktu dan Pengisian Anggota DPR, DPD, dan DPRD"><td>PAW.01.2</td><td>Pengisian Keanggotaan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PR &ndash; Perencanaan</td></tr>
+                        <tr class="kode-l2"><td>PR.01</td><td>Pokok-Pokok Kebijakan</td></tr>
+                        <tr data-s="Pokok-Pokok Kebijakan"><td>PR.01.1</td><td>Rencana Pembangunan Jangka Panjang (RPJP)</td></tr>
+                        <tr data-s="Pokok-Pokok Kebijakan"><td>PR.01.2</td><td>Rencana Pembangunan Jangka Menengah (RPJM)</td></tr>
+                        <tr data-s="Pokok-Pokok Kebijakan"><td>PR.01.3</td><td>Rencana Strategis (Renstra)</td></tr>
+                        <tr class="kode-l2"><td>PR.02</td><td>Rencana Kerja Tahunan</td></tr>
+                        <tr data-s="Rencana Kerja Tahunan"><td>PR.02.1</td><td>Naskah usulan unit kerja termasuk KAK/RAB dan Satuan Kerja beserta data pendukung</td></tr>
+                        <tr data-s="Rencana Kerja Tahunan"><td>PR.02.2</td><td>Usulan Kegiatan Lembaga</td></tr>
+                        <tr data-s="Rencana Kerja Tahunan"><td>PR.02.3</td><td>Rencana Kerja Tahunan (sejak Pagu Indikatif sampai Rencana Kerja)</td></tr>
+                        <tr data-s="Rencana Kerja Tahunan"><td>PR.02.4</td><td>Rencana kerja berdasarkan Pagu Indikatif</td></tr>
+                        <tr class="kode-l2"><td>PR.03</td><td>Penetapan/Kontrak Kinerja (TAPKIN dan LAKIP)</td></tr>
+                        <tr data-s="Penetapan/Kontrak Kinerja (TAPKIN dan LAKIP)"><td>PR.03.1</td><td>Lembaga/KPU</td></tr>
+                        <tr data-s="Penetapan/Kontrak Kinerja (TAPKIN dan LAKIP)"><td>PR.03.2</td><td>Pimpinan Tinggi Utama dan Madya</td></tr>
+                        <tr data-s="Penetapan/Kontrak Kinerja (TAPKIN dan LAKIP)"><td>PR.03.3</td><td>Pimpinan Tinggi Pratama</td></tr>
+                        <tr class="kode-l2"><td>PR.04</td><td>Laporan</td></tr>
+                        <tr data-s="Laporan"><td>PR.04.1</td><td>Laporan berkala (Triwulan, Semester, Tahunan)</td></tr>
+                        <tr data-s="Laporan"><td>PR.04.2</td><td>Laporan Insidental</td></tr>
+                        <tr class="kode-l2"><td>PR.05</td><td>Dokumen Rapat Dengar Pendapat</td></tr>
+                        <tr class="kode-l2"><td>PR.06</td><td>Evaluasi Program (Unit Kerja dan Lembaga)</td></tr>
+                        <tr class="kode-grp"><td colspan="2">HK &ndash; Hukum</td></tr>
+                        <tr class="kode-l2"><td>HK.01</td><td>Program Legislasi</td></tr>
+                        <tr class="kode-l2"><td>HK.02</td><td>Peraturan KPU</td></tr>
+                        <tr class="kode-l2"><td>HK.03</td><td>Keputusan</td></tr>
+                        <tr data-s="Keputusan"><td>HK.03.1</td><td>Keputusan KPU, KPU Provinsi, dan KPU Kabupaten/Kota</td></tr>
+                        <tr data-s="Keputusan"><td>HK.03.2</td><td>Keputusan Sekretaris Jenderal KPU, Sekretaris KPU Provinsi, dan Sekretaris KPU Kabupaten/Kota</td></tr>
+                        <tr class="kode-l2"><td>HK.04</td><td>Instruksi/Surat Edaran</td></tr>
+                        <tr data-s="Instruksi/Surat Edaran"><td>HK.04.1</td><td>Instruksi/Surat Edaran KPU, KPU Provinsi, dan KPU Kabupaten/Kota</td></tr>
+                        <tr data-s="Instruksi/Surat Edaran"><td>HK.04.2</td><td>Surat Edaran Sekretaris Jenderal KPU, Sekretaris KPU Provinsi, dan Sekretaris KPU Kabupaten/Kota</td></tr>
+                        <tr class="kode-l2"><td>HK.05</td><td>Nota Kesepahaman/MoU dan Perjanjian Kerja Sama</td></tr>
+                        <tr data-s="Nota Kesepahaman/MoU dan Perjanjian Kerja Sama"><td>HK.05.1</td><td>Dalam Negeri</td></tr>
+                        <tr data-s="Nota Kesepahaman/MoU dan Perjanjian Kerja Sama"><td>HK.05.2</td><td>Luar Negeri</td></tr>
+                        <tr class="kode-l2"><td>HK.06</td><td>Sosialisasi/Penyuluhan Pembinaan Hukum</td></tr>
+                        <tr class="kode-l2"><td>HK.07</td><td>Bantuan/Konsultasi Hukum/Advokasi</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.1</td><td>Pengadilan Negeri/Pengadilan Tinggi/Mahkamah Agung (Pidana)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.2</td><td>Pengadilan Negeri/Pengadilan Tinggi/Mahkamah Agung (Perdata)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.3</td><td>PTUN/PT TUN/Mahkamah Agung (Tata Usaha Negara)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.4</td><td>Dewan Kehormatan Penyelenggara Pemilu (Kode Etik)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.5</td><td>Mahkamah Konstitusi (hasil Pemilu/Pemilihan)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.6</td><td>Badan Pengawas Pemilu (Pelanggaran Administrasi/Sengketa Pemilu/Pemilihan)</td></tr>
+                        <tr data-s="Bantuan/Konsultasi Hukum/Advokasi"><td>HK.07.7</td><td>Pendampingan Kepolisian, Kejaksaan, Komisi Pemberantasan Korupsi</td></tr>
+                        <tr class="kode-grp"><td colspan="2">ORT &ndash; Organisasi dan Ketatalaksanaan</td></tr>
+                        <tr class="kode-l2"><td>ORT.01</td><td>Struktur Organisasi di Lingkungan Lembaga Negara dan Badan Pemerintah/Instansi</td></tr>
+                        <tr data-s="Struktur Organisasi di Lingkungan Lembaga Negara dan Badan Pemerintah/Instansi"><td>ORT.01.1</td><td>Pembentukan (SOTK Tipologi KPU Provinsi)</td></tr>
+                        <tr data-s="Struktur Organisasi di Lingkungan Lembaga Negara dan Badan Pemerintah/Instansi"><td>ORT.01.2</td><td>Pengubahan (SOTK Tipologi KPU Provinsi)</td></tr>
+                        <tr class="kode-l2"><td>ORT.02</td><td>Uraian Jabatan dan Tata Kerja</td></tr>
+                        <tr class="kode-l2"><td>ORT.03</td><td>Standar Kompetensi Jabatan Manajerial dan Fungsional</td></tr>
+                        <tr class="kode-l2"><td>ORT.04</td><td>Evaluasi Kelembagaan</td></tr>
+                        <tr class="kode-l2"><td>ORT.05</td><td>Peta Proses Bisnis</td></tr>
+                        <tr class="kode-l2"><td>ORT.06</td><td>Standar Operasional Prosedur (nasional/regional/internasional) termasuk rancangan awal sampai akhir</td></tr>
+                        <tr class="kode-l2"><td>ORT.07</td><td>Reformasi Birokrasi</td></tr>
+                        <tr class="kode-l2"><td>ORT.08</td><td>Pelayanan Publik di Lingkungan Negara dan Badan Pemerintah/Instansi</td></tr>
+                        <tr data-s="Pelayanan Publik di Lingkungan Negara dan Badan Pemerintah/Instansi"><td>ORT.08.1</td><td>Pedoman Standar Pelayanan</td></tr>
+                        <tr data-s="Pelayanan Publik di Lingkungan Negara dan Badan Pemerintah/Instansi"><td>ORT.08.2</td><td>Hasil Evaluasi Pelayanan Publik</td></tr>
+                        <tr class="kode-l2"><td>ORT.09</td><td>Sertifikat Manajemen Mutu Organisasi (ISO)</td></tr>
+                        <tr class="kode-l2"><td>ORT.10</td><td>Analisis Jabatan dan Beban Kerja KPU, KPU Provinsi, dan KPU Kabupaten/Kota</td></tr>
+                        <tr data-s="Analisis Jabatan dan Beban Kerja KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>ORT.10.1</td><td>Analisis jabatan (Anjab)</td></tr>
+                        <tr data-s="Analisis Jabatan dan Beban Kerja KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>ORT.10.2</td><td>Analisis Beban Kerja (ABK)</td></tr>
+                        <tr data-s="Analisis Jabatan dan Beban Kerja KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>ORT.10.3</td><td>Peta Jabatan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">TU &ndash; Ketatausahaan dan Kearsipan</td></tr>
+                        <tr class="kode-l2"><td>TU.01</td><td>Administrasi Persuratan</td></tr>
+                        <tr data-s="Administrasi Persuratan"><td>TU.01.1</td><td>Buku Agenda</td></tr>
+                        <tr data-s="Administrasi Persuratan"><td>TU.01.2</td><td>Lembar Pengantar/Buku Ekspedisi</td></tr>
+                        <tr class="kode-l2"><td>TU.02</td><td>Penyimpanan dan Pemeliharaan Arsip</td></tr>
+                        <tr class="kode-l2"><td>TU.03</td><td>Persetujuan Jadwal Retensi Arsip (JRA)</td></tr>
+                        <tr class="kode-l2"><td>TU.04</td><td>Layanan Arsip</td></tr>
+                        <tr class="kode-l2"><td>TU.05</td><td>Penyusutan Arsip</td></tr>
+                        <tr data-s="Penyusutan Arsip"><td>TU.05.1</td><td>Pemindahan Arsip Inaktif</td></tr>
+                        <tr data-s="Penyusutan Arsip"><td>TU.05.2</td><td>Pemusnahan Arsip yang tidak bernilai guna</td></tr>
+                        <tr data-s="Penyusutan Arsip"><td>TU.05.3</td><td>Penyerahan Arsip Statis</td></tr>
+                        <tr class="kode-l2"><td>TU.06</td><td>Pembinaan Kearsipan</td></tr>
+                        <tr data-s="Pembinaan Kearsipan"><td>TU.06.1</td><td>Apresiasi/Sosialisasi/Penyuluhan Kearsipan</td></tr>
+                        <tr data-s="Pembinaan Kearsipan"><td>TU.06.2</td><td>Bimbingan Teknis</td></tr>
+                        <tr data-s="Pembinaan Kearsipan"><td>TU.06.3</td><td>Supervisi dan Monitoring</td></tr>
+                        <tr class="kode-grp"><td colspan="2">RT &ndash; Kerumahtanggaan</td></tr>
+                        <tr class="kode-l2"><td>RT.01</td><td>Inventarisasi Aset</td></tr>
+                        <tr data-s="Inventarisasi Aset"><td>RT.01.1</td><td>Administrasi Pengadaan Aset dan Persediaan</td></tr>
+                        <tr data-s="Inventarisasi Aset"><td>RT.01.2</td><td>Administrasi Pengelolaan Aset dan Persediaan</td></tr>
+                        <tr data-s="Inventarisasi Aset"><td>RT.01.3</td><td>Administrasi Penghapusan Aset dan Persediaan</td></tr>
+                        <tr class="kode-l2"><td>RT.02</td><td>Perjalanan Dinas</td></tr>
+                        <tr data-s="Perjalanan Dinas"><td>RT.02.1</td><td>Perjalanan Dinas Dalam Negeri</td></tr>
+                        <tr data-s="Perjalanan Dinas"><td>RT.02.2</td><td>Perjalanan Dinas Luar Negeri</td></tr>
+                        <tr class="kode-l2"><td>RT.03</td><td>Pengurusan Kendaraan Dinas</td></tr>
+                        <tr data-s="Pengurusan Kendaraan Dinas"><td>RT.03.1</td><td>Pengurusan surat-surat kendaraan dinas</td></tr>
+                        <tr data-s="Pengurusan Kendaraan Dinas"><td>RT.03.2</td><td>Pemeliharaan dan Perbaikan</td></tr>
+                        <tr data-s="Pengurusan Kendaraan Dinas"><td>RT.03.3</td><td>Peminjaman Kendaraan Dinas</td></tr>
+                        <tr data-s="Pengurusan Kendaraan Dinas"><td>RT.03.4</td><td>Pengurusan kehilangan dan masalah kendaraan</td></tr>
+                        <tr class="kode-l2"><td>RT.04</td><td>Pemeliharaan Gedung dan Taman</td></tr>
+                        <tr class="kode-l2"><td>RT.05</td><td>Telekomunikasi</td></tr>
+                        <tr class="kode-l2"><td>RT.06</td><td>Pengelolaan Jaringan Listrik, Air, Telepon dan Peralatan Kantor Lainnya</td></tr>
+                        <tr data-s="Pengelolaan Jaringan Listrik, Air, Telepon dan Peralatan Kantor Lainnya"><td>RT.06.1</td><td>Perbaikan/pemeliharaan</td></tr>
+                        <tr data-s="Pengelolaan Jaringan Listrik, Air, Telepon dan Peralatan Kantor Lainnya"><td>RT.06.2</td><td>Pemasangan</td></tr>
+                        <tr data-s="Pengelolaan Jaringan Listrik, Air, Telepon dan Peralatan Kantor Lainnya"><td>RT.06.3</td><td>Peminjaman peralatan kantor</td></tr>
+                        <tr class="kode-l2"><td>RT.07</td><td>Administrasi Penggunaan Fasilitas Kantor</td></tr>
+                        <tr class="kode-l2"><td>RT.08</td><td>Administrasi Penyediaan Konsumsi dan Akomodasi di Lingkungan Kantor KPU</td></tr>
+                        <tr class="kode-l2"><td>RT.09</td><td>Ketertiban dan Keamanan</td></tr>
+                        <tr data-s="Ketertiban dan Keamanan"><td>RT.09.1</td><td>Pengamanan, penjagaan, dan pengawalan terhadap pejabat, kantor, dan rumah dinas</td></tr>
+                        <tr data-s="Ketertiban dan Keamanan"><td>RT.09.2</td><td>Laporan ketertiban dan keamanan</td></tr>
+                        <tr class="kode-l2"><td>RT.10</td><td>Administrasi Pengelolaan Parkir</td></tr>
+                        <tr class="kode-l2"><td>RT.11</td><td>Administrasi Pakaian Dinas Pegawai, Satpam, Petugas Kebersihan dan Pegawai Lainnya</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PK &ndash; Persidangan dan Keprotokolan</td></tr>
+                        <tr class="kode-l2"><td>PK.01</td><td>Persidangan (Undangan Rapat Pleno, Risalah, Berita Acara, Transkrip, Rekaman Rapat)</td></tr>
+                        <tr class="kode-l2"><td>PK.02</td><td>Keprotokolan</td></tr>
+                        <tr data-s="Keprotokolan"><td>PK.02.1</td><td>Upacara/Acara Kedinasan</td></tr>
+                        <tr data-s="Keprotokolan"><td>PK.02.2</td><td>Kunjungan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">HM &ndash; Kehumasan</td></tr>
+                        <tr class="kode-l2"><td>HM.01</td><td>Dokumentasi/Liputan Kegiatan Dinas Pimpinan, Acara Kedinasan dan Peristiwa lain</td></tr>
+                        <tr class="kode-l2"><td>HM.02</td><td>Pengumpulan, Pengolahan, dan Penyajian Informasi Kelembagaan</td></tr>
+                        <tr class="kode-l2"><td>HM.03</td><td>Hubungan KPU dengan Badan Pemerintahan/Instansi</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.1</td><td>Hubungan dengan lembaga pemerintah</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.2</td><td>Hubungan dengan organisasi sosial dan LSM</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.3</td><td>Hubungan dengan perusahaan</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.4</td><td>Hubungan dengan lembaga pendidikan (magang, PSG, PKL)</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.5</td><td>Forum kehumasan</td></tr>
+                        <tr data-s="Hubungan KPU dengan Badan Pemerintahan/Instansi"><td>HM.03.6</td><td>Hubungan dengan media massa</td></tr>
+                        <tr class="kode-l2"><td>HM.04</td><td>Master Publikasi Melalui Media Cetak dan Elektronik</td></tr>
+                        <tr class="kode-l2"><td>HM.05</td><td>Duplikasi Publikasi Melalui Media Cetak dan Elektronik</td></tr>
+                        <tr class="kode-l2"><td>HM.06</td><td>Pameran/Sayembara/Lomba, Festival, Pembuatan Spanduk, dan Iklan</td></tr>
+                        <tr class="kode-l2"><td>HM.07</td><td>Penghargaan/Tanda Kenang-Kenangan dan Administrasi Pemberiannya kepada Masyarakat</td></tr>
+                        <tr class="kode-l2"><td>HM.08</td><td>Ucapan Terima Kasih, Ucapan Selamat, Bela Sungkawa, dan Permohonan Maaf</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PUS &ndash; Kepustakaan</td></tr>
+                        <tr class="kode-l2"><td>PUS.01</td><td>Penyimpanan Deposit Bahan Pustaka</td></tr>
+                        <tr data-s="Penyimpanan Deposit Bahan Pustaka"><td>PUS.01.1</td><td>Bukti penerimaan koleksi bahan pustaka deposit</td></tr>
+                        <tr data-s="Penyimpanan Deposit Bahan Pustaka"><td>PUS.01.2</td><td>Administrasi pengolahan deposit bahan pustaka</td></tr>
+                        <tr class="kode-l2"><td>PUS.02</td><td>Pengadaan dan Pengelolaan Bahan Pustaka</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.1</td><td>Buku induk koleksi</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.2</td><td>Daftar buku terseleksi</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.3</td><td>Daftar buku dalam pemesanan</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.4</td><td>Daftar buku dalam permintaan</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.5</td><td>Daftar penerimaan bahan pustaka (pembelian, hadiah, deposit, hibah)</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.6</td><td>Daftar pengiriman bahan pustaka surplus</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.7</td><td>Lembar kerja pengolahan Buram dan Pengkatalogan (BP)</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.8</td><td>Shelf List/Jajaran Kartu Utama (Master List)</td></tr>
+                        <tr data-s="Pengadaan dan Pengelolaan Bahan Pustaka"><td>PUS.02.9</td><td>Daftar tambahan buku (Accession List)</td></tr>
+                        <tr class="kode-l2"><td>PUS.03</td><td>Pembentukan Keanggotaan Perpustakaan</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PLB &ndash; Penelitian, Pengembangan, Pendidikan, dan Pelatihan</td></tr>
+                        <tr class="kode-l2"><td>PLB.01</td><td>Penelitian dan Pengembangan</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.1</td><td>Jurnal Kepemiluan</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.2</td><td>Buku Bunga Rampai Kepemiluan</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.3</td><td>Riset Nasional Kepemiluan</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.4</td><td>Hasil Kajian/Analisis Kepemiluan Pusat dan Daerah</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.5</td><td>Hasil Seminar Nasional dan Internasional</td></tr>
+                        <tr data-s="Penelitian dan Pengembangan"><td>PLB.01.6</td><td>Izin Penelitian Kepemiluan</td></tr>
+                        <tr class="kode-l2"><td>PLB.02</td><td>Pendidikan dan Pelatihan (Diklat)</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.1</td><td>Perencanaan Diklat</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.2</td><td>Kelengkapan Diklat</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.3</td><td>Penyelenggaraan Diklat</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.4</td><td>Registrasi Sertifikat/STTPL Peserta Diklat</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.5</td><td>Akreditasi Lembaga Diklat</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.6</td><td>Sertifikasi Sumber Daya Manusia Kediklatan</td></tr>
+                        <tr data-s="Pendidikan dan Pelatihan (Diklat)"><td>PLB.02.7</td><td>Sistem Informasi Diklat</td></tr>
+                        <tr class="kode-grp"><td colspan="2">TIK &ndash; Teknologi Informasi dan Komunikasi</td></tr>
+                        <tr class="kode-l2"><td>TIK.01</td><td>Rencana Strategis/Master Plan Pembangunan Sistem Informasi Manajemen (SIM)</td></tr>
+                        <tr class="kode-l2"><td>TIK.02</td><td>Dokumen Arsitektur (sistem informasi, sistem aplikasi, infrastruktur)</td></tr>
+                        <tr class="kode-l2"><td>TIK.03</td><td>Dokumentasi Implementasi (sistem informasi, sistem aplikasi, infrastruktur)</td></tr>
+                        <tr class="kode-l2"><td>TIK.04</td><td>Laporan Hasil Perekaman dan Pemutakhiran Data</td></tr>
+                        <tr class="kode-l2"><td>TIK.05</td><td>Migrasi Sistem Aplikasi, Data, dan Dokumen Hosting</td></tr>
+                        <tr class="kode-l2"><td>TIK.06</td><td>Dokumen Hosting</td></tr>
+                        <tr class="kode-l2"><td>TIK.07</td><td>Layanan Back Up Data Digital</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PW &ndash; Pengawasan</td></tr>
+                        <tr class="kode-l2"><td>PW.01</td><td>Rencana Pengawasan</td></tr>
+                        <tr data-s="Rencana Pengawasan"><td>PW.01.1</td><td>Rencana Strategis Pengawasan</td></tr>
+                        <tr data-s="Rencana Pengawasan"><td>PW.01.2</td><td>Rencana Kerja Tahunan</td></tr>
+                        <tr data-s="Rencana Pengawasan"><td>PW.01.3</td><td>Rencana Kinerja Tahunan</td></tr>
+                        <tr data-s="Rencana Pengawasan"><td>PW.01.4</td><td>Penetapan Kinerja Tahunan</td></tr>
+                        <tr class="kode-l2"><td>PW.02</td><td>Pelaksanaan Pengawasan</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.1</td><td>Laporan hasil pemeriksaan non keuangan</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.2</td><td>Laporan Perkembangan Penanganan Surat Pengaduan Masyarakat tentang Keuangan</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.3</td><td>Laporan Pemutakhiran Data Tindak Lanjut Temuan yang Bermasalah</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.4</td><td>Laporan Kegiatan Pendampingan Penyusunan Laporan Keuangan</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.5</td><td>Good Corporate Governance (Dokumen Pakta Integritas)</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.6</td><td>Kertas Kerja Audit</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.7</td><td>Kertas Kerja Evaluasi</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.8</td><td>Kertas Kerja Verifikasi</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.9</td><td>Laporan Hasil Evaluasi</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.10</td><td>Laporan Verifikasi</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.11</td><td>Laporan Hasil Pemeriksaan atas Laporan Keuangan oleh BPK RI</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.12</td><td>Hasil Pengawasan dan Pelaksanaan Internal oleh Inspektorat</td></tr>
+                        <tr data-s="Pelaksanaan Pengawasan"><td>PW.02.13</td><td>Laporan Aparat Pemeriksa Fungsional (LHP, MHP, Tindak Lanjut/Tanggapan LHP)</td></tr>
+                        <tr class="kode-l2"><td>PW.03</td><td>Evaluasi Laporan Akuntabilitas Kinerja Instansi Pemerintah</td></tr>
+                        <tr class="kode-l2"><td>PW.04</td><td>Piagam Internal Audit Charter</td></tr>
+                        <tr class="kode-grp"><td colspan="2">PBJ &ndash; Pengadaan Barang dan Jasa</td></tr>
+                        <tr class="kode-l2"><td>PBJ.01</td><td>Layanan Pengadaan Barang/Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.1</td><td>Telaah/Kajian Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.2</td><td>Penyusunan Kebijakan/Regulasi/Edaran Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.3</td><td>Rencana Umum Pengadaan</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.4</td><td>Pembuatan Dokumen Surat Tugas Penunjukan Pokja Pemilihan</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.5</td><td>Analisis/Survey Pasar Barang/Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.6</td><td>Penyusunan Dokumen Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.7</td><td>Dokumen Kontrak Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Layanan Pengadaan Barang/Jasa"><td>PBJ.01.8</td><td>Laporan Monitoring dan Evaluasi Pengadaan Barang dan Jasa</td></tr>
+                        <tr class="kode-l2"><td>PBJ.02</td><td>Laporan Pengadaan Barang dan Jasa</td></tr>
+                        <tr class="kode-l2"><td>PBJ.03</td><td>Bimbingan dan Pendampingan Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Bimbingan dan Pendampingan Pengadaan Barang dan Jasa"><td>PBJ.03.1</td><td>Pendampingan Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Bimbingan dan Pendampingan Pengadaan Barang dan Jasa"><td>PBJ.03.2</td><td>Petunjuk Pelaksanaan Bimbingan Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Bimbingan dan Pendampingan Pengadaan Barang dan Jasa"><td>PBJ.03.3</td><td>Pendampingan/Konsultasi Hukum Pengadaan Barang dan Jasa</td></tr>
+                        <tr data-s="Bimbingan dan Pendampingan Pengadaan Barang dan Jasa"><td>PBJ.03.4</td><td>Sosialisasi/Bimbingan Teknis Pengadaan Barang dan Jasa</td></tr>
+                        <tr class="kode-grp"><td colspan="2">LPSE &ndash; Layanan Pengadaan Secara Elektronik</td></tr>
+                        <tr class="kode-l2"><td>LPSE.01</td><td>Pengelolaan Layanan Pengadaan Secara Elektronik (LPSE)</td></tr>
+                        <tr data-s="Pengelolaan Layanan Pengadaan Secara Elektronik (LPSE)"><td>LPSE.01.1</td><td>Permintaan Update Aplikasi SPSE</td></tr>
+                        <tr data-s="Pengelolaan Layanan Pengadaan Secara Elektronik (LPSE)"><td>LPSE.01.2</td><td>Pemeliharaan Aplikasi SPSE</td></tr>
+                        <tr class="kode-l2"><td>LPSE.02</td><td>Registrasi dan Verifikasi Akun Pengguna LPSE dan SIRUP</td></tr>
+                        <tr data-s="Registrasi dan Verifikasi Akun Pengguna LPSE dan SIRUP"><td>LPSE.02.1</td><td>Verifikasi Penyedia</td></tr>
+                        <tr data-s="Registrasi dan Verifikasi Akun Pengguna LPSE dan SIRUP"><td>LPSE.02.2</td><td>Permohonan Akun Pengguna LPSE dan SIRUP</td></tr>
+                        <tr class="kode-l2"><td>LPSE.03</td><td>Layanan Helpdesk</td></tr>
+                        <tr data-s="Layanan Helpdesk"><td>LPSE.03.1</td><td>Pelayanan Layanan Pengadaan Secara Elektronik (LPSE)</td></tr>
+                        <tr data-s="Layanan Helpdesk"><td>LPSE.03.2</td><td>Penyusunan Laporan Sosialisasi Aplikasi dan Pedoman Rencana Umum Pengadaan</td></tr>
+                        <tr data-s="Layanan Helpdesk"><td>LPSE.03.3</td><td>Penyusunan Laporan Monitoring dan Evaluasi LPSE</td></tr>
+                        <tr data-s="Layanan Helpdesk"><td>LPSE.03.4</td><td>Survey Layanan Pengadaan Secara Elektronik</td></tr>
+                        <tr class="kode-grp"><td colspan="2">SDM &ndash; Kepegawaian</td></tr>
+                        <tr class="kode-l2"><td>SDM.01</td><td>Formasi Pegawai</td></tr>
+                        <tr class="kode-l2"><td>SDM.02</td><td>Pengadaan Pegawai</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.1</td><td>Proses Penerimaan Pegawai</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.2</td><td>Penetapan Pengumuman Kelulusan</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.3</td><td>Berkas Lamaran yang Tidak Diterima</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.4</td><td>Pengadaan Pegawai non PNS/ASN</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.5</td><td>Penetapan Pengumuman Kelulusan (non PNS/ASN)</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.6</td><td>Seleksi Anggota KPU</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.7</td><td>Seleksi Anggota KPU Provinsi dan KPU Kabupaten/Kota</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.8</td><td>Pengunduran diri Anggota KPU dan Tindak Lanjut Putusan DKPP</td></tr>
+                        <tr data-s="Pengadaan Pegawai"><td>SDM.02.9</td><td>Pemberian Sanksi atas Pengawasan Internal</td></tr>
+                        <tr class="kode-l2"><td>SDM.03</td><td>Pembinaan Karir Pegawai</td></tr>
+                        <tr data-s="Pembinaan Karir Pegawai"><td>SDM.03.1</td><td>Pendidikan dan Pelatihan/Kursus/Tugas Belajar/Ujian Dinas/Izin Belajar Pegawai</td></tr>
+                        <tr data-s="Pembinaan Karir Pegawai"><td>SDM.03.2</td><td>Ujian Kompetensi</td></tr>
+                        <tr data-s="Pembinaan Karir Pegawai"><td>SDM.03.3</td><td>Penghargaan dan Tanda Jasa</td></tr>
+                        <tr data-s="Pembinaan Karir Pegawai"><td>SDM.03.4</td><td>Pembinaan Mental Kepegawaian</td></tr>
+                        <tr class="kode-l2"><td>SDM.04</td><td>Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.1</td><td>Disiplin Pegawai</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.2</td><td>Berkas Hukuman Disiplin</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.3</td><td>Pemberhentian Pegawai Tanpa Hak Pensiun</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.4</td><td>Pengaduan/Permasalahan Kepegawaian</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.5</td><td>Perselisihan/Sengketa Kepegawaian</td></tr>
+                        <tr data-s="Kode Etik, Disiplin, Pemberhentian, dan Pensiun ASN"><td>SDM.04.6</td><td>Usul Pemberhentian dan Penetapan Pensiun Pegawai/Janda/Dudanya dan PNS yang Tewas</td></tr>
+                        <tr class="kode-l2"><td>SDM.05</td><td>Mutasi Pegawai</td></tr>
+                        <tr data-s="Mutasi Pegawai"><td>SDM.05.1</td><td>Alih Status, Pindah Instansi, Pindah Wilayah Kerja, Dipekerjakan, dan Mutasi Antar Unit</td></tr>
+                        <tr data-s="Mutasi Pegawai"><td>SDM.05.2</td><td>Badan Pertimbangan Jabatan dan Kepangkatan (Baperjakat)</td></tr>
+                        <tr class="kode-l2"><td>SDM.06</td><td>Administrasi Pegawai</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.1</td><td>Surat Perintah Dinas/Surat Tugas</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.2</td><td>Cuti Besar</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.3</td><td>Cuti Sakit, Cuti Bersalin, dan Cuti Tahunan</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.4</td><td>Cuti Alasan Penting</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.5</td><td>Cuti Diluar Tanggungan Negara (CLTN)</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.6</td><td>Dokumentasi Identitas Pegawai</td></tr>
+                        <tr data-s="Administrasi Pegawai"><td>SDM.06.7</td><td>Kesejahteraan Pegawai</td></tr>
+                        <tr class="kode-l2"><td>SDM.07</td><td>Laporan Harta Kekayaan Aparatur Sipil Negara (LHKASN)</td></tr>
+                        <tr class="kode-l2"><td>SDM.08</td><td>Laporan Harta Kekayaan Penyelenggara Negara (LHKPN) Ketua dan Anggota KPU</td></tr>
+                        <tr class="kode-l2"><td>SDM.09</td><td>Berkas Perseorangan ASN</td></tr>
+                        <tr class="kode-l2"><td>SDM.10</td><td>Berkas Perseorangan Anggota KPU, KPU Provinsi, dan KPU Kabupaten/Kota</td></tr>
+                        <tr data-s="Berkas Perseorangan Anggota KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>SDM.10.1</td><td>Ketua dan Anggota KPU</td></tr>
+                        <tr data-s="Berkas Perseorangan Anggota KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>SDM.10.2</td><td>Ketua dan Anggota KPU Provinsi</td></tr>
+                        <tr data-s="Berkas Perseorangan Anggota KPU, KPU Provinsi, dan KPU Kabupaten/Kota"><td>SDM.10.3</td><td>Ketua dan Anggota KPU Kabupaten/Kota</td></tr>
+                        <tr class="kode-grp"><td colspan="2">KU &ndash; Keuangan</td></tr>
+                        <tr class="kode-l2"><td>KU.01</td><td>Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)</td></tr>
+                        <tr data-s="Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)"><td>KU.01.1</td><td>Penyusunan RAPBN</td></tr>
+                        <tr data-s="Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)"><td>KU.01.2</td><td>Penyampaian RAPBN kepada DPR</td></tr>
+                        <tr data-s="Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)"><td>KU.01.3</td><td>Pembahasan RAPBN oleh Komisi DPR</td></tr>
+                        <tr data-s="Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)"><td>KU.01.4</td><td>Nota Jawaban Pemerintah atas Pertanyaan DPR</td></tr>
+                        <tr data-s="Rencana Anggaran Pendapatan dan Belanja Negara (RAPBN)"><td>KU.01.5</td><td>Undang-Undang terkait APBN dan Rencana Pembangunan Tahunan</td></tr>
+                        <tr class="kode-l2"><td>KU.02</td><td>Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)</td></tr>
+                        <tr data-s="Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)"><td>KU.02.1</td><td>Ketetapan Pagu Indikatif/Pagu Sementara</td></tr>
+                        <tr data-s="Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)"><td>KU.02.2</td><td>Ketetapan Pagu Definitif</td></tr>
+                        <tr data-s="Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)"><td>KU.02.3</td><td>Rencana Kerja Anggaran (RKA) Lembaga Negara dan Badan Pemerintahan</td></tr>
+                        <tr data-s="Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)"><td>KU.02.4</td><td>DIPA, POK dan Revisinya</td></tr>
+                        <tr data-s="Penyusunan Anggaran Pendapatan dan Belanja Negara (APBN)"><td>KU.02.5</td><td>Ketentuan/Peraturan Penatausahaan dan Pertanggungjawaban Anggaran</td></tr>
+                        <tr class="kode-l2"><td>KU.03</td><td>Pelaksanaan Anggaran</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.1</td><td>Keputusan Penetapan KPA/PPK/PjSPM/PBJ</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.2</td><td>Pendapatan</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.3</td><td>Belanja</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.4</td><td>Reviu Laporan Keuangan</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.5</td><td>Dana Hibah Dalam Negeri</td></tr>
+                        <tr data-s="Pelaksanaan Anggaran"><td>KU.03.6</td><td>Pertanggungjawaban Keuangan Negara</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="modal-overlay hidden">
+        <div class="loading-container">
+            <div class="custom-spinner"></div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="loadingProgress"></div>
+            </div>
+            <div class="loading-text-row">
+                <span>Masih memuat, mohon tunggu sebentar...</span>
+                <span id="loadingPercent">85%</span>
+            </div>
+            <p class="loading-subtext">Memuat data dari Database biasanya perlu beberapa detik. Mohon tunggu sebentar lagi...</p>
+        </div>
+    </div>
+
+    <!-- Modal Password -->
+    <div id="modalPass" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="main-title" style="margin-bottom: 16px;">Otorisasi</h3>
+            <div class="form-group">
+                <label id="labelOtorisasi">Masukkan Password</label>
+                <input type="password" id="inputPass">
+            </div>
+            <div class="action-buttons">
+                <button class="btn-reset" onclick="tutupModal('modalPass')">Batal</button>
+                <button class="btn-simpan" onclick="cekPassword()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit -->
+    <div id="modalEdit" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="main-title" style="margin-bottom: 16px;">Edit Data Surat</h3>
+            <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="editTgl">
+            </div>
+            <div class="form-group">
+                <label>Kode Surat</label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span id="prefixNomor" class="readonly-prefix">001</span>
+                    <input type="text" id="editKode" style="flex: 1;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Perihal</label>
+                <input type="text" id="editPerihal">
+            </div>
+            <div class="form-group">
+                <label>Tujuan</label>
+                <input type="text" id="editTujuan">
+            </div>
+            <div class="form-group">
+                <label>Pembuat</label>
+                <select id="editPembuat"></select>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-reset" onclick="tutupModal('modalEdit')">Batal</button>
+                <button class="btn-simpan" onclick="simpanEdit()">Update ke Server</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQMDh75_c7SLPfbxneUO6Z0tN9miUYC83oc-HwZbsF8fi_HxSAUlz881Id1Mwlm9w/exec'; 
+        const PASS_EDIT = "edit";
+        const PASS_HAPUS = "hps";
+        
+        let agenda = [];
+        let targetId = null, targetAksi = null;
+        let progressInterval;
+
+        function initDropdownTahun() {
+            const select = document.getElementById('filterTahun');
+            select.innerHTML = '';
+            const opt = document.createElement('option');
+            opt.value = '2027';
+            opt.text = 'Tahun 2027';
+            opt.selected = true;
+            select.appendChild(opt);
+            document.getElementById('editPembuat').innerHTML = document.getElementById('pembuat').innerHTML;
+        }
+
+        let daftarKodeSurat = [];
+
+        function initDropdownKode() {
+            daftarKodeSurat = [];
+            document.querySelectorAll('#tabelKode tbody tr').forEach(tr => {
+                if (tr.classList.contains('kode-grp')) return;
+                const tds = tr.querySelectorAll('td');
+                if (tds.length >= 2) {
+                    const kode = tds[0].textContent.trim();
+                    const ket = tds[1].textContent.trim();
+                    daftarKodeSurat.push({ kode, ket, label: `${kode} - ${ket}` });
+                }
+            });
+            renderDropdownKode(daftarKodeSurat);
+            document.addEventListener('click', e => {
+                const wrap = document.getElementById('kodeSearchWrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    tutupDropdownKode();
+                }
+            });
+        }
+
+        function renderDropdownKode(items) {
+            const list = document.getElementById('kodeSearchList');
+            const selectedKode = document.getElementById('kodeSurat').value;
+            if (!list) return;
+            if (!items.length) {
+                list.innerHTML = '<div class="kode-search-empty">Kode tidak ditemukan</div>';
+                return;
+            }
+            list.innerHTML = items.map(item => `
+                <div class="kode-search-item${item.kode === selectedKode ? ' active' : ''}" data-kode="${item.kode}" onmousedown="pilihKodeSurat('${item.kode}')">
+                    <span class="ks-code">${item.kode}</span>- ${item.ket}
+                </div>
+            `).join('');
+        }
+
+        function bukaDropdownKode() {
+            const list = document.getElementById('kodeSearchList');
+            if (!list) return;
+            filterDropdownKode();
+            list.classList.remove('hidden');
+        }
+
+        function tutupDropdownKode() {
+            const list = document.getElementById('kodeSearchList');
+            if (list) list.classList.add('hidden');
+        }
+
+        function filterDropdownKode() {
+            const input = document.getElementById('kodeSuratSearch');
+            const hidden = document.getElementById('kodeSurat');
+            const q = input.value.toLowerCase().trim();
+            const matchExact = daftarKodeSurat.find(i => i.label.toLowerCase() === q || i.kode.toLowerCase() === q);
+            if (!matchExact) hidden.value = '';
+            const filtered = q
+                ? daftarKodeSurat.filter(i => i.kode.toLowerCase().includes(q) || i.ket.toLowerCase().includes(q) || i.label.toLowerCase().includes(q))
+                : daftarKodeSurat;
+            renderDropdownKode(filtered);
+            document.getElementById('kodeSearchList').classList.remove('hidden');
+        }
+
+        function pilihKodeSurat(kode) {
+            const item = daftarKodeSurat.find(i => i.kode === kode);
+            if (!item) return;
+            document.getElementById('kodeSurat').value = item.kode;
+            document.getElementById('kodeSuratSearch').value = item.label;
+            tutupDropdownKode();
+        }
+
+        function getKodeSuratGabungan() {
+            const kode = document.getElementById('kodeSurat').value;
+            const jenis = document.getElementById('jenisSurat').value;
+            const sub = document.getElementById('subBagian').value;
+            const tgl = document.getElementById('tglSurat').value;
+            const tahun = tgl ? tgl.split('-')[0] : document.getElementById('filterTahun').value;
+            if (!kode || !jenis || !sub || !tahun) return '';
+            return `/${kode}-${jenis}/3517/${sub}/${tahun}`;
+        }
+
+        function mulaiLoading() {
+            bukaModal('loadingOverlay');
+            let progress = 10;
+            document.getElementById('loadingProgress').style.width = progress + '%';
+            document.getElementById('loadingPercent').innerText = progress + '%';
+            
+            progressInterval = setInterval(() => {
+                if(progress < 85) {
+                    progress += Math.floor(Math.random() * 15);
+                    if(progress > 85) progress = 85; 
+                    document.getElementById('loadingProgress').style.width = progress + '%';
+                    document.getElementById('loadingPercent').innerText = progress + '%';
+                }
+            }, 400);
+        }
+
+        function selesaiLoading() {
+            clearInterval(progressInterval);
+            document.getElementById('loadingProgress').style.width = '100%';
+            document.getElementById('loadingPercent').innerText = '100%';
+            setTimeout(() => { tutupModal('loadingOverlay'); }, 300);
+        }
+
+        // loadData menerima parameter untuk menentukan apakah loading perlu ditampilkan
+        async function loadData(showLoading = true) {
+            if (showLoading) mulaiLoading();
+            const thn = document.getElementById('filterTahun').value;
+            try {
+                const response = await fetch(SCRIPT_URL + "?tahun=" + thn);
+                const result = await response.json();
+                
+                agenda = result.data.map(item => {
+                    if(item.tgl && typeof item.tgl === 'string' && item.tgl.includes('T')) {
+                        item.tgl = item.tgl.substring(0, 10);
+                    }
+                    return item;
+                });
+                terapkanInfoKunci(result);
+                renderTable();
+            } catch (error) {
+                if (showLoading) alert("Gagal memuat data dari server. Periksa koneksi internet.");
+            }
+            if (showLoading) selesaiLoading();
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector('#tabelSurat tbody');
+            tbody.innerHTML = '';
+            
+            const maxUrut = agenda.length ? Math.max(...agenda.map(s => s.noUrut)) : 0;
+            agenda.sort((a, b) => b.noUrut - a.noUrut).forEach(surat => {
+                const tombolHapus = (surat.noUrut === maxUrut && !tahunTerkunci) 
+                    ? `<button class="btn-icon btn-delete" title="Hapus" onclick="mintaPassword(${surat.noUrut}, 'hapus')"><i class="fas fa-trash"></i></button>`
+                    : '';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td data-label="Tanggal">${surat.tgl}</td>
+                        <td data-label="Nomor" style="font-weight: 700;">${surat.nomorLengkap}</td>
+                        <td data-label="Perihal">${surat.perihal}</td>
+                        <td data-label="Tujuan">${surat.tujuan}</td>
+                        <td data-label="Pembuat">${surat.pembuat || '-'}</td>
+                        <td data-label="Aksi" style="text-align: center; white-space: nowrap;">
+                            ${tahunTerkunci ? '<i class="fas fa-lock" title="Terkunci" style="color:#a0aec0"></i>' : '<button class="btn-icon btn-edit" title="Edit" onclick="mintaPassword(' + surat.noUrut + ', \'edit\')"><i class="fas fa-edit"></i></button>'}
+                            ${tombolHapus}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Fungsi kirimKeServer untuk background sync
+        async function kirimKeServer(payload, showLoading = false) {
+            if (showLoading) mulaiLoading();
+            try {
+                const response = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                const result = await response.json();
+                
+                if(result.status === 'success') {
+                    if (result.tahun && Array.from(document.getElementById('filterTahun').options).some(o => o.value == result.tahun)) { document.getElementById('filterTahun').value = result.tahun; }
+                    // Lakukan sinkronisasi layar secara silent di latar belakang memastikan data 100% sama dengan server
+                    await loadData(false); 
+                } else {
+                    alert("Error dari server: " + result.message);
+                    await loadData(false); // Rollback tabel jika server gagal
+                }
+            } catch (error) {
+                alert("Gagal terhubung ke server! Data Anda mungkin tidak tersimpan.");
+                await loadData(false); // Rollback tabel jika server gagal
+            }
+            if (showLoading) selesaiLoading();
+        }
+
+        document.getElementById('formSurat').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!document.getElementById('kodeSurat').value) {
+                alert('Silakan pilih Kode Surat dari daftar pencarian.');
+                document.getElementById('kodeSuratSearch').focus();
+                bukaDropdownKode();
+                return;
+            }
+            
+            const btn = this.querySelector('.btn-simpan');
+            const originalText = btn.innerText;
+            btn.innerText = "Menyimpan..."; // Ubah teks agar tombol tidak diklik ganda
+            btn.disabled = true;
+
+            const payload = {
+                action: 'insert',
+                tgl: document.getElementById('tglSurat').value,
+                kodeSurat: getKodeSuratGabungan(),
+                perihal: document.getElementById('perihal').value,
+                tujuan: document.getElementById('tujuan').value,
+                pembuat: document.getElementById('pembuat').value
+            };
+
+            // OPTIMISTIC UPDATE: Perbarui tabel lokal INSTAN tanpa menunggu server
+            const maxUrut = agenda.length ? Math.max(...agenda.map(s => s.noUrut)) : 0;
+            const nextUrut = maxUrut + 1;
+            agenda.push({
+                noUrut: nextUrut,
+                tgl: payload.tgl,
+                kodeSurat: payload.kodeSurat,
+                nomorLengkap: nextUrut + payload.kodeSurat,
+                perihal: payload.perihal,
+                tujuan: payload.tujuan,
+                pembuat: payload.pembuat
+            });
+            renderTable();
+
+            // Lakukan pengiriman data secara background tanpa animasi
+            kirimKeServer(payload).then(() => {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+            
+            this.reset();
+            document.getElementById('kodeSurat').value = '';
+            document.getElementById('kodeSuratSearch').value = '';
+            tutupDropdownKode();
+        });
+
+        function bukaModalEdit() {
+            const s = agenda.find(x => x.noUrut === targetId);
+            if (s) {
+                document.getElementById('editTgl').value = s.tgl;
+                document.getElementById('prefixNomor').innerText = s.noUrut;
+                document.getElementById('editKode').value = s.kodeSurat;
+                document.getElementById('editPerihal').value = s.perihal;
+                document.getElementById('editTujuan').value = s.tujuan;
+                document.getElementById('editPembuat').value = s.pembuat || "";
+                bukaModal('modalEdit');
+            }
+        }
+
+        function simpanEdit() {
+            const payload = {
+                action: 'update',
+                noUrut: targetId,
+                tgl: document.getElementById('editTgl').value, 
+                kodeSurat: document.getElementById('editKode').value,
+                perihal: document.getElementById('editPerihal').value,
+                tujuan: document.getElementById('editTujuan').value,
+                pembuat: document.getElementById('editPembuat').value
+            };
+
+            // OPTIMISTIC UPDATE: Update data lokal secara INSTAN
+            const idx = agenda.findIndex(x => x.noUrut === targetId);
+            if (idx > -1) {
+                agenda[idx].tgl = payload.tgl;
+                agenda[idx].kodeSurat = payload.kodeSurat;
+                agenda[idx].nomorLengkap = targetId + payload.kodeSurat;
+                agenda[idx].perihal = payload.perihal;
+                agenda[idx].tujuan = payload.tujuan;
+                agenda[idx].pembuat = payload.pembuat;
+                renderTable();
+            }
+
+            tutupModal('modalEdit');
+            
+            // Proses di latar belakang tanpa animasi loading
+            kirimKeServer(payload); 
+        }
+
+        function jalankanHapus() {
+            if(confirm("Hapus data di server?")) {
+                const s = agenda.find(x => x.noUrut === targetId);
+                
+                // OPTIMISTIC UPDATE: Hapus baris dari tabel INSTAN
+                agenda = agenda.filter(x => x.noUrut !== targetId);
+                renderTable();
+
+                // Hapus dari server di latar belakang
+                kirimKeServer({ action: 'delete', noUrut: targetId, tahun: s.tgl.split('-')[0] });
+            }
+        }
+
+        // RESET dan IMPORT sengaja menggunakan 'true' pada kirimKeServer agar Loading tetap muncul
+        // Karena aksi ini butuh waktu merombak semua data
+        function resetData() {
+            if(confirm("PERINGATAN!\nData TAHUN INI akan dihapus dari Google Sheets. Lanjutkan?")) {
+                
+                kirimKeServer({ action: 'reset', tahun: document.getElementById('filterTahun').value }, true);
+            }
+        }
+
+        function eksportData() {
+            if (agenda.length === 0) { alert("Tidak ada data!"); return; }
+            const dataStr = JSON.stringify(agenda, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Agenda_Surat_${document.getElementById('filterTahun').value}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        if(confirm("PERINGATAN: Impor akan MENGHAPUS data tahun ini. Lanjutkan?")) {
+                            
+                            kirimKeServer({ action: 'import', tahun: document.getElementById('filterTahun').value, data: importedData }, true);
+                        }
+                    } else { alert("Format tidak valid!"); }
+                } catch (error) { alert("File error!"); }
+                event.target.value = ""; 
+            };
+            reader.readAsText(file);
+        }
+
+        function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
+        
+        function mintaPassword(id, aksi) { targetId = id; targetAksi = aksi; document.getElementById('labelOtorisasi').innerText = (aksi === 'edit') ? 'Masukkan Password Edit' : 'Masukkan Password Hapus'; document.getElementById('inputPass').value = ''; bukaModal('modalPass'); }
+        
+        function cekPassword() {
+            const val = document.getElementById('inputPass').value;
+            if (targetAksi === 'hapus') { if (val === PASS_HAPUS) { tutupModal('modalPass'); jalankanHapus(); } else { alert("Password salah!"); } }
+            else if (targetAksi === 'edit') { if (val === PASS_EDIT) { tutupModal('modalPass'); bukaModalEdit(); } else { alert("Password salah!"); } }
+        }
+
+        // ===== TEMPLATE SURAT =====
+        // Card ada di HTML (#halamanTemplate). Klik "Unduh": jika href berisi link -> dibuka; jika "#" -> template dasar Arial dibuat otomatis.
+        const TPL_NAMA = { naskah: 'Naskah Dinas', undangan: 'Surat Undangan', tugas: 'Surat Tugas' };
+
+        function bukaHalaman(h) {
+            ['agenda', 'template', 'kode', 'pengaturan'].forEach(p => {
+                const id = p.charAt(0).toUpperCase() + p.slice(1);
+                document.getElementById('halaman' + id).classList.toggle('hidden', p !== h);
+                const t = document.getElementById('tab' + id); if (t) t.classList.toggle('active', p === h);
+            });
+            document.getElementById('filterTahun').style.display = (h === 'agenda') ? '' : 'none';
+            history.replaceState(null, '', h === 'agenda' ? location.pathname + location.search : '#' + h);
+            window.scrollTo(0, 0);
+            if (h === 'pengaturan') siapkanPengaturan();
+        }
+
+        document.querySelectorAll('.btn-unduh').forEach(a => a.addEventListener('click', e => {
+            e.preventDefault();
+            const h = a.getAttribute('href');
+            if (h && h !== '#') window.open(h, '_blank'); else buatTemplate(a.dataset.tpl);
+        }));
+
+        function buatTemplate(key) {
+            const [jenis, p] = key.split('-'), peran = p.charAt(0).toUpperCase() + p.slice(1), nama = `Template ${TPL_NAMA[jenis]} ${peran}`;
+            const kv = rows => '<table style="width:100%">' + rows.map(r => `<tr><td style="width:28%">${r[0]}</td><td style="width:3%">:</td><td>${r[1]}</td></tr>`).join('') + '</table>';
+            const ttd = `<p style="margin-left:55%;margin-top:24pt">[Kota], [Tanggal Surat]<br>${peran},<br><br><br><br><b>[Nama Lengkap]</b>${peran === 'Sekretaris' ? '<br>NIP. [NIP]' : ''}</p>`;
+            const yth = '<p>Yth. [Nama/Jabatan Tujuan]<br>di [Tempat]</p>';
+            const kop = '<p align="center"><b>[KOP SURAT INSTANSI]</b></p><hr>';
+            let isi = '';
+            if (jenis === 'naskah') {
+                isi = kv([['Nomor', '[Nomor Surat]'], ['Sifat', '[Biasa/Penting/Segera]'], ['Lampiran', '[Jumlah lampiran]'], ['Hal', '[Perihal surat]']]) + yth +
+                    '<p style="text-align:justify">Dengan hormat,<br>[Isi surat]</p><p style="text-align:justify">Demikian disampaikan, atas perhatian dan kerja sama Saudara kami ucapkan terima kasih.</p>' + ttd;
+            } else if (jenis === 'undangan') {
+                isi = kv([['Nomor', '[Nomor Surat]'], ['Sifat', '[Biasa/Penting/Segera]'], ['Lampiran', '[Jumlah lampiran]'], ['Hal', 'Undangan [nama kegiatan]']]) + yth +
+                    '<p style="text-align:justify">Dengan hormat,<br>Sehubungan dengan [latar belakang kegiatan], kami mengundang Saudara untuk hadir pada:</p>' +
+                    kv([['Hari/Tanggal', '[Hari, tanggal bulan tahun]'], ['Waktu', '[Pukul ... WIB s.d. selesai]'], ['Tempat', '[Tempat kegiatan]'], ['Acara', '[Nama acara]']]) +
+                    '<p style="text-align:justify">Demikian undangan ini disampaikan, atas kehadiran Saudara kami ucapkan terima kasih.</p>' + ttd;
+            } else {
+                isi = '<p align="center"><b><u>SURAT TUGAS</u></b><br>Nomor: [Nomor Surat]</p>' + kv([['Dasar', '[Dasar penugasan]']]) +
+                    `<p>Yang bertanda tangan di bawah ini ${peran} [Nama Instansi], menugaskan kepada:</p>` +
+                    kv([['Nama', '[Nama Pegawai]'], ['NIP', '[NIP]'], ['Pangkat/Golongan', '[Pangkat/Gol.]'], ['Jabatan', '[Jabatan]']]) +
+                    '<p>Untuk:</p>' + kv([['Kegiatan', '[Nama kegiatan]'], ['Hari/Tanggal', '[Hari, tanggal bulan tahun]'], ['Tempat', '[Tempat kegiatan]']]) +
+                    '<p style="text-align:justify">Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab dan melaporkan hasilnya.</p>' + ttd;
+            }
+            const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + nama + '</title>' +
+                '<style>@page{size:21.5cm 33cm;margin:2cm 2.5cm}body{font-family:Arial,sans-serif;font-size:12pt}p{margin:0 0 10pt}td{font-family:Arial,sans-serif;font-size:12pt;vertical-align:top}</style></head><body>' + kop + isi + '</body></html>';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword' }));
+            a.download = nama + '.doc';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function cariKode() {
+            const q = document.getElementById('cariKode').value.toLowerCase().trim();
+            document.querySelectorAll('#tabelKode tbody tr').forEach(r => {
+                if (r.classList.contains('kode-grp')) { r.classList.toggle('hidden', !!q); return; }
+                r.classList.toggle('hidden', !!q && !(r.textContent + ' ' + (r.dataset.s || '')).toLowerCase().includes(q));
+            });
+        }
+
+        // ===== PENGATURAN (ADMIN, DIVERIFIKASI SERVER) =====
+        let tahunTerkunci = false, modeSetup = false;
+        const ADM_KEY = 'adminToken';
+        const admEl = id => document.getElementById(id);
+        const admTampil = (id, on) => admEl(id).classList.toggle('hidden', !on);
+
+        function terapkanInfoKunci(r) {
+            tahunTerkunci = !!r.terkunci;
+            if (r.tahunMinInput) {
+                const min = r.tahunMinInput + '-01-01';
+                admEl('tglSurat').min = min;
+                admEl('editTgl').min = min;
+            }
+            const b = admEl('bannerKunci');
+            b.textContent = 'Tahun ' + r.tahun + ' terkunci: data hanya bisa dilihat. Perubahan dilakukan langsung di spreadsheet.';
+            b.classList.toggle('hidden', !tahunTerkunci);
+        }
+
+        async function apiAdmin(payload) {
+            try {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(Object.assign({ token: sessionStorage.getItem(ADM_KEY) }, payload)) });
+                const r = await res.json();
+                if (r.status === 'unauthorized') { sessionStorage.removeItem(ADM_KEY); tampilkanGerbang(r.message); }
+                return r;
+            } catch (e) { return { status: 'error', message: 'Gagal terhubung ke server.' }; }
+        }
+
+        async function siapkanPengaturan() {
+            admEl('tahunDataTeks').textContent = admEl('filterTahun').value;
+            const jam = admEl('cfgJam');
+            if (!jam.options.length) for (let i = 0; i < 24; i++) jam.add(new Option(String(i).padStart(2, '0') + ':00', i));
+            if (sessionStorage.getItem(ADM_KEY) && await muatPengaturan()) return;
+            tampilkanGerbang();
+        }
+
+        async function tampilkanGerbang(pesan) {
+            admTampil('adminGate', true); admTampil('adminPanel', false);
+            const r = await apiAdmin({ action: 'adminStatus' });
+            modeSetup = r.status === 'success' && r.adaPassword === false;
+            admEl('gateLabel').textContent = modeSetup ? 'Buat Password Admin (min. 6 karakter)' : 'Password Admin';
+            admEl('gateBtn').textContent = modeSetup ? 'Buat Password' : 'Masuk';
+            admEl('gateInfo').textContent = pesan || (modeSetup ? 'Belum ada password admin. Buat sekarang.' : 'Halaman ini dilindungi password admin.');
+            admTampil('gateConfirmWrap', modeSetup);
+        }
+
+        async function masukAdmin() {
+            const pw = admEl('adminPass').value;
+            if (!pw) return;
+            if (modeSetup) {
+                if (pw.length < 6) { alert('Password minimal 6 karakter.'); return; }
+                if (pw !== admEl('adminPass2').value) { alert('Konfirmasi password tidak sama.'); return; }
+            }
+            const btn = admEl('gateBtn'); btn.disabled = true;
+            const r = await apiAdmin({ action: modeSetup ? 'adminSetup' : 'adminLogin', password: pw });
+            btn.disabled = false;
+            if (r.status !== 'success') { alert(r.message || 'Gagal masuk.'); return; }
+            sessionStorage.setItem(ADM_KEY, r.token);
+            admEl('adminPass').value = ''; admEl('adminPass2').value = '';
+            await muatPengaturan();
+        }
+
+        async function muatPengaturan() {
+            const r = await apiAdmin({ action: 'adminGet' });
+            if (r.status !== 'success') return false;
+            const c = r.config;
+            admEl('cfgBackupAktif').checked = c.backupAktif;
+            admEl('cfgInterval').value = c.intervalHari;
+            admEl('cfgJam').value = c.jam;
+            admEl('cfgBukaLalu').checked = c.bukaTahunLalu;
+            admEl('tahunLaluTeks').textContent = r.tahunBerjalan - 1;
+            const L = r.lastBackup;
+            admEl('infoBackup').textContent = L
+                ? 'Backup terakhir: ' + L.waktu + ' (' + L.sumber + ') - ' + L.pesan
+                : 'Belum ada backup.';
+            const a = admEl('linkFolder');
+            if (r.folderUrl) a.href = r.folderUrl;
+            a.classList.toggle('hidden', !r.folderUrl);
+            admTampil('noFolder', !r.folderUrl);
+            admTampil('adminGate', false); admTampil('adminPanel', true);
+            return true;
+        }
+
+        async function simpanPengaturan() {
+            const btn = admEl('btnSimpanCfg'), st = admEl('statusSimpan');
+            btn.disabled = true; st.textContent = 'Menyimpan...';
+            const r = await apiAdmin({ action: 'adminSave', config: {
+                backupAktif: admEl('cfgBackupAktif').checked,
+                intervalHari: admEl('cfgInterval').value,
+                jam: admEl('cfgJam').value,
+                bukaTahunLalu: admEl('cfgBukaLalu').checked
+            }});
+            btn.disabled = false;
+            if (r.status === 'success') { st.textContent = 'Tersimpan.'; await muatPengaturan(); loadData(false); }
+            else { st.textContent = ''; alert(r.message || 'Gagal menyimpan.'); }
+        }
+
+        async function backupSekarang() {
+            const btn = admEl('btnBackupNow'), teks = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'Memproses...';
+            const r = await apiAdmin({ action: 'adminBackupNow' });
+            btn.disabled = false; btn.innerHTML = teks;
+            alert(r.message || 'Selesai.');
+            muatPengaturan();
+        }
+
+        async function gantiPassword() {
+            const lama = admEl('pwLama').value, baru = admEl('pwBaru').value;
+            if (!lama || baru.length < 6) { alert('Isi password lama dan password baru (min. 6 karakter).'); return; }
+            const r = await apiAdmin({ action: 'adminGantiPassword', passwordLama: lama, passwordBaru: baru });
+            if (r.status === 'success') {
+                sessionStorage.setItem(ADM_KEY, r.token);
+                admEl('pwLama').value = ''; admEl('pwBaru').value = '';
+                alert('Password berhasil diganti.');
+            } else { alert(r.message || 'Gagal mengganti password.'); }
+        }
+
+        function keluarAdmin() { sessionStorage.removeItem(ADM_KEY); tampilkanGerbang(); }
+
+        ['adminPass', 'adminPass2'].forEach(id => admEl(id).addEventListener('keydown', e => { if (e.key === 'Enter') masukAdmin(); }));
+
+        window.onload = () => { initDropdownTahun(); initDropdownKode(); if (['#template', '#kode', '#pengaturan'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
+    </script>
+</body>
+</html>

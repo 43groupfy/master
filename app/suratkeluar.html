@@ -232,7 +232,7 @@
 <body>
     <div class="container">
         <div class="header-container">
-            <h2 class="main-title" style="margin-bottom: 0;">Buku Agenda Surat</h2>
+            <h2 class="main-title" style="margin-bottom: 0;">Buku Agenda Surat Keluar 2027</h2>
             <div style="display: flex; align-items: center; gap: 16px;">
                 <select id="filterTahun" onchange="loadData()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; font-weight: 600; color: #2d3748; cursor: pointer; background: white;">
                     <!-- Tahun dimuat otomatis -->
@@ -295,45 +295,12 @@
                 </div>
                 <div class="form-group">
                     <label>Pembuat <span class="required">*</span></label>
-                    <select id="pembuat" required>
-                        <option value="">-- Pilih Pembuat --</option>
-                        <!-- Urutan Tetap -->
-                        <option value="Mochamad Arifuddin">Mochamad Arifuddin</option>
-                        <option value="Heri Subagyo">Heri Subagyo</option>
-                        <option value="Dina Triasmadji">Dina Triasmadji</option>
-                        <option value="Fajar Bayu">Fajar Bayu</option>
-                        <option value="Bintang Fajar">Bintang Fajar</option>
-                        
-                        <!-- Urutan Abjad -->
-                        <option value="Affrianto Syahputra">Affrianto Syahputra</option>
-                        <option value="Agung Sulistiyono">Agung Sulistiyono</option>
-                        <option value="Ahmad Khoiri">Ahmad Khoiri</option>
-                        <option value="Alfan Fadhli">Alfan Fadhli</option>
-                        <option value="Aniisah Eka">Aniisah Eka</option>
-                        <option value="Anisa Prasasti">Anisa Prasasti</option>
-                        <option value="Ayu Putri">Ayu Putri</option>
-                        <option value="Burhani Agus">Burhani Agus</option>
-                        <option value="Dedi Setiawan">Dedi Setiawan</option>
-                        <option value="Deni Bagus">Deni Bagus</option>
-                        <option value="Eka Restu">Eka Restu</option>
-                        <option value="Era Repsi">Era Repsi</option>
-                        <option value="Ermawati Puspita">Ermawati Puspita</option>
-                        <option value="Febry Nur">Febry Nur</option>
-                        <option value="Kuncoro">Kuncoro</option>
-                        <option value="Mochammad Anas">Mochammad Anas</option>
-                        <option value="Muhammad Havian">Muhammad Havian</option>
-                        <option value="Muhammad Henry">Muhammad Henry</option>
-                        <option value="Nila Febri">Nila Febri</option>
-                        <option value="Ninil Anggraini">Ninil Anggraini</option>
-                        <option value="Rifky Eka">Rifky Eka</option>
-                        <!-- <option value="Riswandha Cahyo">Riswandha Cahyo</option> -->
-                        <option value="Rudy Harmoko">Rudy Harmoko</option>
-                        <option value="Septian Tri">Septian Tri</option>
-                        <option value="Soni Ristawan">Soni Ristawan</option>
-                        <option value="Sugiyanto">Sugiyanto</option>
-                        <option value="Syihabur Rodlil">Syihabur Rodlil</option>
-                        <option value="Tatang Aditya">Tatang Aditya</option>
-                    </select>
+                    <div class="kode-search-wrap" id="pembuatSearchWrap">
+                        <input type="hidden" id="pembuat" value="">
+                        <input type="text" id="pembuatSearch" placeholder="-- Cari Pembuat --" autocomplete="off" required onfocus="bukaDropdownPembuat('main')" oninput="filterDropdownPembuat('main')">
+                        <i class="fas fa-chevron-down kode-search-caret"></i>
+                        <div class="kode-search-list hidden" id="pembuatSearchList"></div>
+                    </div>
                 </div>
             </div>
 			<div class="action-buttons">
@@ -928,7 +895,12 @@
             </div>
             <div class="form-group">
                 <label>Pembuat</label>
-                <select id="editPembuat"></select>
+                <div class="kode-search-wrap" id="editPembuatSearchWrap">
+                    <input type="hidden" id="editPembuat" value="">
+                    <input type="text" id="editPembuatSearch" placeholder="-- Cari Pembuat --" autocomplete="off" onfocus="bukaDropdownPembuat('edit')" oninput="filterDropdownPembuat('edit')">
+                    <i class="fas fa-chevron-down kode-search-caret"></i>
+                    <div class="kode-search-list hidden" id="editPembuatSearchList"></div>
+                </div>
             </div>
             <div class="action-buttons">
                 <button class="btn-reset" onclick="tutupModal('modalEdit')">Batal</button>
@@ -954,7 +926,7 @@
             opt.text = 'Tahun 2027';
             opt.selected = true;
             select.appendChild(opt);
-            document.getElementById('editPembuat').innerHTML = document.getElementById('pembuat').innerHTML;
+
         }
 
         let daftarKodeSurat = [];
@@ -972,10 +944,12 @@
             });
             renderDropdownKode(daftarKodeSurat);
             document.addEventListener('click', e => {
-                const wrap = document.getElementById('kodeSearchWrap');
-                if (wrap && !wrap.contains(e.target)) {
-                    tutupDropdownKode();
-                }
+                const wrapKode = document.getElementById('kodeSearchWrap');
+                if (wrapKode && !wrapKode.contains(e.target)) tutupDropdownKode();
+                const wrapPembuat = document.getElementById('pembuatSearchWrap');
+                if (wrapPembuat && !wrapPembuat.contains(e.target)) tutupDropdownPembuat('main');
+                const wrapEditPembuat = document.getElementById('editPembuatSearchWrap');
+                if (wrapEditPembuat && !wrapEditPembuat.contains(e.target)) tutupDropdownPembuat('edit');
             });
         }
 
@@ -1025,6 +999,59 @@
             document.getElementById('kodeSurat').value = item.kode;
             document.getElementById('kodeSuratSearch').value = item.label;
             tutupDropdownKode();
+        }
+
+        const daftarPembuat = ["Mochamad Arifuddin", "Heri Subagyo", "Dina Triasmadji", "Fajar Bayu", "Bintang Fajar", "Affrianto Syahputra", "Agung Sulistiyono", "Ahmad Khoiri", "Alfan Fadhli", "Aniisah Eka", "Anisa Prasasti", "Ayu Putri", "Burhani Agus", "Dedi Setiawan", "Deni Bagus", "Eka Restu", "Era Repsi", "Ermawati Puspita", "Febry Nur", "Kuncoro", "Mochammad Anas", "Muhammad Havian", "Muhammad Henry", "Nila Febri", "Ninil Anggraini", "Rifky Eka", "Rudy Harmoko", "Septian Tri", "Soni Ristawan", "Sugiyanto", "Syihabur Rodlil", "Tatang Aditya"];
+
+        function getPembuatEls(mode) {
+            return mode === 'edit'
+                ? { hidden: document.getElementById('editPembuat'), input: document.getElementById('editPembuatSearch'), list: document.getElementById('editPembuatSearchList') }
+                : { hidden: document.getElementById('pembuat'), input: document.getElementById('pembuatSearch'), list: document.getElementById('pembuatSearchList') };
+        }
+
+        function renderDropdownPembuat(mode, items) {
+            const { hidden, list } = getPembuatEls(mode);
+            if (!list) return;
+            const selected = hidden.value;
+            if (!items.length) {
+                list.innerHTML = '<div class="kode-search-empty">Nama tidak ditemukan</div>';
+                return;
+            }
+            list.innerHTML = items.map(nama => {
+                const safeNama = nama.replace(/'/g, "\\'");
+                return `<div class="kode-search-item${nama === selected ? ' active' : ''}" onmousedown="pilihPembuat('${mode}', '${safeNama}')">${nama}</div>`;
+            }).join('');
+        }
+
+        function bukaDropdownPembuat(mode) {
+            const { list } = getPembuatEls(mode);
+            if (!list) return;
+            filterDropdownPembuat(mode);
+            list.classList.remove('hidden');
+        }
+
+        function tutupDropdownPembuat(mode) {
+            const { list } = getPembuatEls(mode);
+            if (list) list.classList.add('hidden');
+        }
+
+        function filterDropdownPembuat(mode) {
+            const { hidden, input, list } = getPembuatEls(mode);
+            const q = input.value.toLowerCase().trim();
+            const matchExact = daftarPembuat.find(n => n.toLowerCase() === q);
+            if (!matchExact) hidden.value = '';
+            const filtered = q
+                ? daftarPembuat.filter(n => n.toLowerCase().includes(q))
+                : daftarPembuat;
+            renderDropdownPembuat(mode, filtered);
+            list.classList.remove('hidden');
+        }
+
+        function pilihPembuat(mode, nama) {
+            const { hidden, input } = getPembuatEls(mode);
+            hidden.value = nama;
+            input.value = nama;
+            tutupDropdownPembuat(mode);
         }
 
         function getKodeSuratGabungan() {
@@ -1100,7 +1127,7 @@
                         <td data-label="Tujuan">${surat.tujuan}</td>
                         <td data-label="Pembuat">${surat.pembuat || '-'}</td>
                         <td data-label="Aksi" style="text-align: center; white-space: nowrap;">
-                            ${tahunTerkunci ? '<i class="fas fa-lock" title="Terkunci" style="color:#a0aec0"></i>' : '<button class="btn-icon btn-edit" title="Edit" onclick="mintaPassword(' + surat.noUrut + ', \'edit\')"><i class="fas fa-edit"></i></button>'}
+                            ${tahunTerkunci ? '<i class="fas fa-lock" title="Terkunci" style="color:#a0aec0"></i>' : '<button class="btn-icon btn-edit" title="Edit" onclick="bukaModalEdit(' + surat.noUrut + ')"><i class="fas fa-edit"></i></button>'}
                             ${tombolHapus}
                         </td>
                     </tr>
@@ -1137,6 +1164,13 @@
                 alert('Silakan pilih Kode Surat dari daftar pencarian.');
                 document.getElementById('kodeSuratSearch').focus();
                 bukaDropdownKode();
+                return;
+            }
+
+            if (!document.getElementById('pembuat').value) {
+                alert('Silakan pilih nama Pembuat dari daftar pencarian.');
+                document.getElementById('pembuatSearch').focus();
+                bukaDropdownPembuat('main');
                 return;
             }
             
@@ -1178,9 +1212,13 @@
             document.getElementById('kodeSurat').value = '';
             document.getElementById('kodeSuratSearch').value = '';
             tutupDropdownKode();
+            document.getElementById('pembuat').value = '';
+            document.getElementById('pembuatSearch').value = '';
+            tutupDropdownPembuat('main');
         });
 
-        function bukaModalEdit() {
+        function bukaModalEdit(id) {
+            if (id !== undefined && id !== null) targetId = id;
             const s = agenda.find(x => x.noUrut === targetId);
             if (s) {
                 document.getElementById('editTgl').value = s.tgl;
@@ -1189,11 +1227,22 @@
                 document.getElementById('editPerihal').value = s.perihal;
                 document.getElementById('editTujuan').value = s.tujuan;
                 document.getElementById('editPembuat').value = s.pembuat || "";
+                document.getElementById('editPembuatSearch').value = s.pembuat || "";
+                tutupDropdownPembuat('edit');
                 bukaModal('modalEdit');
             }
         }
 
         function simpanEdit() {
+            const editPembuatVal = document.getElementById('editPembuat').value;
+            if (!editPembuatVal) {
+                alert('Silakan pilih nama Pembuat dari daftar pencarian.');
+                document.getElementById('editPembuatSearch').focus();
+                bukaDropdownPembuat('edit');
+                return;
+            }
+            if (!confirm("Yakin ingin menyimpan perubahan data surat ini ke server?")) return;
+
             const payload = {
                 action: 'update',
                 noUrut: targetId,

@@ -227,6 +227,123 @@
             .modal-content .action-buttons button { flex: 1; padding: 13px; }
             .btn-action, .btn-danger { padding: 13px; }
         }
+
+        /* ===== PILL-TAB & MODE PERCOBAAN (LOKAL) ===== */
+        .pill-percobaan {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .pill-percobaan:hover {
+            border-color: #f59e0b;
+            color: #b45309;
+            background: #fffbeb;
+        }
+        .pill-percobaan.active {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+        .tab.tab-percobaan {
+            margin-left: auto;
+            margin-bottom: 6px;
+            margin-top: 4px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            align-self: center;
+            transition: all 0.2s ease;
+        }
+        .tab.tab-percobaan:hover {
+            border-color: #f59e0b;
+            color: #b45309;
+            background: #fffbeb;
+        }
+        .tab.tab-percobaan.active {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            border-bottom-color: #f59e0b;
+            color: #92400e;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+        }
+        .banner-percobaan {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .banner-percobaan .bp-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-bp-clear {
+            background: #ffffff;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-bp-clear:hover {
+            background: #fef3c7;
+        }
+        .btn-simpan.mode-lokal {
+            background-color: #d97706;
+        }
+        .btn-simpan.mode-lokal:hover {
+            background-color: #b45309;
+        }
+        @media (max-width: 768px) {
+            .pill-percobaan {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+            .tabs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .tab.tab-percobaan {
+                flex: 0 0 auto;
+                margin-left: 4px;
+                padding: 7px 12px;
+                font-size: 12px;
+            }
+            .banner-percobaan {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-bp-clear {
+                width: 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -234,6 +351,9 @@
         <div class="header-container">
             <h2 class="main-title" style="margin-bottom: 0;">Buku Agenda Surat Keluar 2027</h2>
             <div style="display: flex; align-items: center; gap: 16px;">
+                <button type="button" class="pill-percobaan" id="btnPillPercobaan" title="Mode Percobaan (simpan lokal saja)" onclick="togglePercobaan()">
+                    <i class="fas fa-flask"></i> <span>Percobaan</span>
+                </button>
                 <select id="filterTahun" onchange="loadData()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; font-weight: 600; color: #2d3748; cursor: pointer; background: white;">
                     <!-- Tahun dimuat otomatis -->
                 </select>
@@ -251,6 +371,13 @@
 
         <div id="halamanAgenda">
         <div id="bannerKunci" class="banner-kunci hidden"></div>
+        <div id="bannerPercobaan" class="banner-percobaan hidden">
+            <div class="bp-text">
+                <i class="fas fa-flask"></i>
+                <span><strong>Mode Percobaan aktif:</strong> hasil input, edit, dan hapus hanya disimpan lokal di browser ini dan tidak dikirim ke server.</span>
+            </div>
+            <button type="button" class="btn-bp-clear" onclick="kosongkanDataPercobaan()">Kosongkan Data Lokal</button>
+        </div>
         <form id="formSurat">
             <div class="grid-2" style="margin-top: 0;">
                 <div class="form-group">
@@ -904,7 +1031,7 @@
             </div>
             <div class="action-buttons">
                 <button class="btn-reset" onclick="tutupModal('modalEdit')">Batal</button>
-                <button class="btn-simpan" onclick="simpanEdit()">Update ke Server</button>
+                <button class="btn-simpan" id="btnSimpanEdit" onclick="simpanEdit()">Update ke Server</button>
             </div>
         </div>
     </div>
@@ -917,6 +1044,66 @@
         let agenda = [];
         let targetId = null, targetAksi = null;
         let progressInterval;
+        let modePercobaan = false;
+        const LOCAL_PREFIX = 'agendaSuratPercobaan_';
+
+        function getLocalKey(thn) {
+            return LOCAL_PREFIX + (thn || document.getElementById('filterTahun').value);
+        }
+
+        function simpanAgendaLokal() {
+            localStorage.setItem(getLocalKey(), JSON.stringify(agenda));
+        }
+
+        function muatAgendaLokal() {
+            try {
+                const raw = localStorage.getItem(getLocalKey());
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function kosongkanDataPercobaan() {
+            if (!confirm('Hapus semua data percobaan lokal untuk tahun ' + document.getElementById('filterTahun').value + '?')) return;
+            localStorage.removeItem(getLocalKey());
+            agenda = [];
+            renderTable();
+        }
+
+        function updateUiPercobaan() {
+            const pill = document.getElementById('btnPillPercobaan');
+            const tabP = document.getElementById('tabPercobaan');
+            const banner = document.getElementById('bannerPercobaan');
+            const btnSubmit = document.querySelector('#formSurat .btn-simpan');
+            const btnEdit = document.getElementById('btnSimpanEdit');
+
+            if (pill) {
+                pill.classList.toggle('active', modePercobaan);
+                pill.innerHTML = modePercobaan
+                    ? '<i class="fas fa-flask"></i> <span>Percobaan: ON</span>'
+                    : '<i class="fas fa-flask"></i> <span>Percobaan</span>';
+            }
+            if (tabP) tabP.classList.toggle('active', modePercobaan && !document.getElementById('halamanAgenda').classList.contains('hidden'));
+            if (banner) banner.classList.toggle('hidden', !modePercobaan);
+            if (btnSubmit) {
+                btnSubmit.textContent = modePercobaan ? 'Simpan Lokal (Percobaan)' : 'Simpan & Ambil Nomor';
+                btnSubmit.classList.toggle('mode-lokal', modePercobaan);
+            }
+            if (btnEdit) {
+                btnEdit.textContent = modePercobaan ? 'Update Lokal' : 'Update ke Server';
+                btnEdit.classList.toggle('mode-lokal', modePercobaan);
+            }
+        }
+
+        function togglePercobaan() {
+            if (modePercobaan && !document.getElementById('halamanAgenda').classList.contains('hidden')) {
+                bukaHalaman('agenda');
+            } else {
+                bukaHalaman('percobaan');
+            }
+        }
 
         function initDropdownTahun() {
             const select = document.getElementById('filterTahun');
@@ -1089,6 +1276,13 @@
 
         // loadData menerima parameter untuk menentukan apakah loading perlu ditampilkan
         async function loadData(showLoading = true) {
+            if (modePercobaan) {
+                agenda = muatAgendaLokal();
+                tahunTerkunci = false;
+                document.getElementById('bannerKunci').classList.add('hidden');
+                renderTable();
+                return;
+            }
             if (showLoading) mulaiLoading();
             const thn = document.getElementById('filterTahun').value;
             try {
@@ -1115,8 +1309,9 @@
             
             const maxUrut = agenda.length ? Math.max(...agenda.map(s => s.noUrut)) : 0;
             agenda.sort((a, b) => b.noUrut - a.noUrut).forEach(surat => {
+                const aksiHapus = modePercobaan ? `hapusPercobaan(${surat.noUrut})` : `mintaPassword(${surat.noUrut}, 'hapus')`;
                 const tombolHapus = (surat.noUrut === maxUrut && !tahunTerkunci) 
-                    ? `<button class="btn-icon btn-delete" title="Hapus" onclick="mintaPassword(${surat.noUrut}, 'hapus')"><i class="fas fa-trash"></i></button>`
+                    ? `<button class="btn-icon btn-delete" title="Hapus" onclick="${aksiHapus}"><i class="fas fa-trash"></i></button>`
                     : '';
                 
                 tbody.innerHTML += `
@@ -1202,11 +1397,17 @@
             });
             renderTable();
 
-            // Lakukan pengiriman data secara background tanpa animasi
-            kirimKeServer(payload).then(() => {
+            if (modePercobaan) {
+                simpanAgendaLokal();
                 btn.innerText = originalText;
                 btn.disabled = false;
-            });
+            } else {
+                // Lakukan pengiriman data secara background tanpa animasi
+                kirimKeServer(payload).then(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                });
+            }
             
             this.reset();
             document.getElementById('kodeSurat').value = '';
@@ -1241,7 +1442,10 @@
                 bukaDropdownPembuat('edit');
                 return;
             }
-            if (!confirm("Yakin ingin menyimpan perubahan data surat ini ke server?")) return;
+            const pesanKonfirmasi = modePercobaan
+                ? "Simpan perubahan data percobaan lokal ini?"
+                : "Yakin ingin menyimpan perubahan data surat ini ke server?";
+            if (!confirm(pesanKonfirmasi)) return;
 
             const payload = {
                 action: 'update',
@@ -1267,8 +1471,20 @@
 
             tutupModal('modalEdit');
             
-            // Proses di latar belakang tanpa animasi loading
-            kirimKeServer(payload); 
+            if (modePercobaan) {
+                simpanAgendaLokal();
+            } else {
+                // Proses di latar belakang tanpa animasi loading
+                kirimKeServer(payload);
+            } 
+        }
+
+        function hapusPercobaan(id) {
+            if (confirm("Hapus data percobaan lokal ini?")) {
+                agenda = agenda.filter(x => x.noUrut !== id);
+                simpanAgendaLokal();
+                renderTable();
+            }
         }
 
         function jalankanHapus() {
@@ -1340,14 +1556,27 @@
         const TPL_NAMA = { naskah: 'Naskah Dinas', undangan: 'Surat Undangan', tugas: 'Surat Tugas' };
 
         function bukaHalaman(h) {
+            const isAgendaLike = (h === 'agenda' || h === 'percobaan');
+            const prevPercobaan = modePercobaan;
+            if (h === 'percobaan') modePercobaan = true;
+            else if (h === 'agenda') modePercobaan = false;
+
             ['agenda', 'template', 'kode', 'pengaturan'].forEach(p => {
                 const id = p.charAt(0).toUpperCase() + p.slice(1);
-                document.getElementById('halaman' + id).classList.toggle('hidden', p !== h);
-                const t = document.getElementById('tab' + id); if (t) t.classList.toggle('active', p === h);
+                const active = (p === 'agenda') ? isAgendaLike : (p === h);
+                document.getElementById('halaman' + id).classList.toggle('hidden', !active);
+                const t = document.getElementById('tab' + id);
+                if (t) t.classList.toggle('active', p === 'agenda' ? (h === 'agenda') : (p === h));
             });
-            document.getElementById('filterTahun').style.display = (h === 'agenda') ? '' : 'none';
+
+            document.getElementById('filterTahun').style.display = isAgendaLike ? '' : 'none';
+            updateUiPercobaan();
             history.replaceState(null, '', h === 'agenda' ? location.pathname + location.search : '#' + h);
             window.scrollTo(0, 0);
+
+            if (isAgendaLike && prevPercobaan !== modePercobaan) {
+                loadData(!modePercobaan);
+            }
             if (h === 'pengaturan') siapkanPengaturan();
         }
 
@@ -1516,7 +1745,7 @@
 
         ['adminPass', 'adminPass2'].forEach(id => admEl(id).addEventListener('keydown', e => { if (e.key === 'Enter') masukAdmin(); }));
 
-        window.onload = () => { initDropdownTahun(); initDropdownKode(); if (['#template', '#kode', '#pengaturan'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
+        window.onload = () => { initDropdownTahun(); initDropdownKode(); if (['#template', '#kode', '#pengaturan', '#percobaan'].includes(location.hash)) { bukaHalaman(location.hash.slice(1)); if (location.hash === '#percobaan') return; } loadData(); };
     </script>
 </body>
 </html>

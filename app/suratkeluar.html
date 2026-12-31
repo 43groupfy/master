@@ -365,12 +365,13 @@
             overflow: hidden;
             box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
         }
-        .tutorial-video-wrap video {
-            display: block;
-            width: 100%;
-            max-height: 70vh;
-            background: #0f172a;
-        }
+        .tutorial-video-wrap iframe {
+		    display: block;
+		    width: 100%;
+		    aspect-ratio: 16 / 9;
+		    border: 0;
+		    background: #0f172a;
+		}
         @media (max-width: 768px) {
             .pill-tutorial {
                 padding: 7px 10px;
@@ -1072,9 +1073,7 @@
                 <button type="button" class="btn-close-modal" title="Tutup" onclick="tutupVideoTutorial()"><i class="fas fa-times"></i></button>
             </div>
             <div class="tutorial-video-wrap">
-                <video id="videoTutorial" controls playsinline preload="metadata" src="/video/tutorial.mp4">
-                    Browser Anda tidak mendukung pemutar video HTML5.
-                </video>
+                <iframe id="videoTutorial" allow="autoplay; fullscreen" allowfullscreen></iframe>
             </div>
         </div>
     </div>
@@ -1509,23 +1508,17 @@
         // Card ada di HTML (#halamanTemplate). Klik "Unduh": jika href berisi link -> dibuka; jika "#" -> template dasar Arial dibuat otomatis.
         const TPL_NAMA = { naskah: 'Naskah Dinas', undangan: 'Surat Undangan', tugas: 'Surat Tugas' };
 
-        function bukaVideoTutorial() {
-            const vid = document.getElementById('videoTutorial');
-            bukaModal('modalTutorial');
-            if (vid) {
-                vid.currentTime = 0;
-                vid.play().catch(() => {});
-            }
-        }
+        const TUTORIAL_URL = 'https://drive.google.com/file/d/1R_ec9vpDfg94vdbwVYb4QLx49Nek8h1U/preview';
 
-        function tutupVideoTutorial() {
-            const vid = document.getElementById('videoTutorial');
-            if (vid) {
-                vid.pause();
-                vid.currentTime = 0;
-            }
-            tutupModal('modalTutorial');
-        }
+		function bukaVideoTutorial() {
+		    document.getElementById('videoTutorial').src = TUTORIAL_URL;
+		    bukaModal('modalTutorial');
+		}
+		
+		function tutupVideoTutorial() {
+		    document.getElementById('videoTutorial').src = '';
+		    tutupModal('modalTutorial');
+		}
 
         function bukaHalaman(h) {
             ['agenda', 'template', 'kode', 'pengaturan'].forEach(p => {

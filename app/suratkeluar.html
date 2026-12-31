@@ -366,12 +366,12 @@
             box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
         }
         .tutorial-video-wrap iframe {
-		    display: block;
-		    width: 100%;
-		    aspect-ratio: 16 / 9;
-		    border: 0;
-		    background: #0f172a;
-		}
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            background: #0f172a;
+        }
         @media (max-width: 768px) {
             .pill-tutorial {
                 padding: 7px 10px;
@@ -383,6 +383,96 @@
                 padding: 18px 14px calc(18px + var(--safe-b));
             }
         }
+
+        /* ===== PENUNJUK / COACHMARK TOMBOL TUTORIAL ===== */
+        .tutorial-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .pill-tutorial.pulse-active {
+            animation: tutPulse 2.2s ease-out infinite;
+            border-color: #3b82f6;
+        }
+        @keyframes tutPulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        .tutorial-hint {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: -6px;
+            z-index: 35;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #104a6e;
+            color: #ffffff;
+            padding: 8px 10px 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 10px 24px rgba(16, 74, 110, 0.28);
+            cursor: pointer;
+            animation: tutBob 1.6s ease-in-out infinite;
+        }
+        .tutorial-hint::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            right: 26px;
+            width: 12px;
+            height: 12px;
+            background: #104a6e;
+            transform: rotate(45deg);
+            border-radius: 2px;
+        }
+        .tutorial-hint-finger {
+            display: inline-flex;
+            align-items: center;
+            color: #fde047;
+            font-size: 14px;
+            animation: tutPoint 0.9s ease-in-out infinite alternate;
+        }
+        .tutorial-hint-close {
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            color: #e2e8f0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 11px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .tutorial-hint-close:hover {
+            background: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+        }
+        @keyframes tutBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+        @keyframes tutPoint {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-2px); }
+        }
+        @media (max-width: 768px) {
+            .tutorial-hint {
+                right: -46px;
+                font-size: 11.5px;
+                padding: 7px 9px 7px 10px;
+            }
+            .tutorial-hint::before {
+                right: 68px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -390,9 +480,16 @@
         <div class="header-container">
             <h2 class="main-title" style="margin-bottom: 0;">Buku Agenda Surat Keluar 2027</h2>
             <div style="display: flex; align-items: center; gap: 16px;">
-                <button type="button" class="pill-tutorial" id="btnTutorial" title="Buka Video Tutorial" onclick="bukaVideoTutorial()">
-                    <i class="fas fa-circle-play"></i> <span>Tutorial</span>
-                </button>
+                <div class="tutorial-wrap">
+                    <button type="button" class="pill-tutorial pulse-active" id="btnTutorial" title="Buka Video Tutorial" onclick="bukaVideoTutorial()">
+                        <i class="fas fa-circle-play"></i> <span>Tutorial</span>
+                    </button>
+                    <div class="tutorial-hint" id="tutorialHint" onclick="bukaVideoTutorial()">
+                        <span class="tutorial-hint-finger" aria-hidden="true">☝️</span>
+                        <span>Lihat video panduan!</span>
+                        <button type="button" class="tutorial-hint-close" title="Tutup" onclick="tutupHintTutorial(event)">×</button>
+                    </div>
+                </div>
                 <select id="filterTahun" onchange="loadData()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; font-weight: 600; color: #2d3748; cursor: pointer; background: white;">
                     <!-- Tahun dimuat otomatis -->
                 </select>
@@ -597,8 +694,8 @@
                     <div class="tpl-divider"></div>
                     <div class="tpl-actions-label">Unduh Format</div>
                     <div class="tpl-actions">
-                        <a class="btn-unduh btn-ketua" data-tpl="naskah-ketua" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
-                        <a class="btn-unduh btn-sekretaris" data-tpl="naskah-sekretaris" href="#">svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
+                        <a class="btn-unduh btn-ketua" data-tpl="naskah-ketua" href="https://docs.google.com/document/d/1FwcB6EiU51XJlKifWU34TzRYg8UXvfP8/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
+                        <a class="btn-unduh btn-sekretaris" data-tpl="naskah-sekretaris" href="https://docs.google.com/document/d/1YgrHLWfmWMmFfilOzijPF3zvnrVeorAK/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
                     </div>
                 </div>
                 <div class="tpl-card tpl-undangan">
@@ -617,8 +714,8 @@
                     <div class="tpl-divider"></div>
                     <div class="tpl-actions-label">Unduh Format</div>
                     <div class="tpl-actions">
-                        <a class="btn-unduh btn-ketua" data-tpl="undangan-ketua" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
-                        <a class="btn-unduh btn-sekretaris" data-tpl="undangan-sekretaris" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
+                        <a class="btn-unduh btn-ketua" data-tpl="undangan-ketua" href="https://docs.google.com/document/d/1BQ5ykHZyswHuiI6753tXQFLo7CYg_ZnD/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
+                        <a class="btn-unduh btn-sekretaris" data-tpl="undangan-sekretaris" href="https://docs.google.com/document/d/1gA6o-8ujCS_wtmexmM8FBLjw87NQKIG5/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
                     </div>
                 </div>
                 <div class="tpl-card tpl-tugas">
@@ -637,8 +734,8 @@
                     <div class="tpl-divider"></div>
                     <div class="tpl-actions-label">Unduh Format</div>
                     <div class="tpl-actions">
-                        <a class="btn-unduh btn-ketua" data-tpl="tugas-ketua" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
-                        <a class="btn-unduh btn-sekretaris" data-tpl="tugas-sekretaris" href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
+                        <a class="btn-unduh btn-ketua" data-tpl="tugas-ketua" href="https://docs.google.com/document/d/1OzEazePVbnMTC3c0Wrx76yOlNy0cF2nd/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Ketua</a>
+                        <a class="btn-unduh btn-sekretaris" data-tpl="tugas-sekretaris" href="https://docs.google.com/document/d/1X9wMBBZIY6zt8XcMwaFjOJeEcwZnYfZG/export?format=docx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Sekretaris</a>
                     </div>
                 </div>
             </div>
@@ -1510,15 +1607,25 @@
 
         const TUTORIAL_URL = 'https://drive.google.com/file/d/1R_ec9vpDfg94vdbwVYb4QLx49Nek8h1U/preview';
 
-		function bukaVideoTutorial() {
-		    document.getElementById('videoTutorial').src = TUTORIAL_URL;
-		    bukaModal('modalTutorial');
-		}
-		
-		function tutupVideoTutorial() {
-		    document.getElementById('videoTutorial').src = '';
-		    tutupModal('modalTutorial');
-		}
+        function tutupHintTutorial(e) {
+            if (e) e.stopPropagation();
+            const hint = document.getElementById('tutorialHint');
+            const btn = document.getElementById('btnTutorial');
+            if (hint) hint.classList.add('hidden');
+            if (btn) btn.classList.remove('pulse-active');
+            try { localStorage.setItem('tutorialHintSeen', '1'); } catch (err) {}
+        }
+
+        function bukaVideoTutorial() {
+            tutupHintTutorial();
+            document.getElementById('videoTutorial').src = TUTORIAL_URL;
+            bukaModal('modalTutorial');
+        }
+
+        function tutupVideoTutorial() {
+            document.getElementById('videoTutorial').src = '';
+            tutupModal('modalTutorial');
+        }
 
         function bukaHalaman(h) {
             ['agenda', 'template', 'kode', 'pengaturan'].forEach(p => {
@@ -1697,7 +1804,7 @@
 
         ['adminPass', 'adminPass2'].forEach(id => admEl(id).addEventListener('keydown', e => { if (e.key === 'Enter') masukAdmin(); }));
 
-        window.onload = () => { initDropdownTahun(); initDropdownKode(); if (['#template', '#kode', '#pengaturan'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
+        window.onload = () => { try { if (localStorage.getItem('tutorialHintSeen') === '1') { const h = document.getElementById('tutorialHint'); const b = document.getElementById('btnTutorial'); if (h) h.classList.add('hidden'); if (b) b.classList.remove('pulse-active'); } } catch (err) {} initDropdownTahun(); initDropdownKode(); if (['#template', '#kode', '#pengaturan'].includes(location.hash)) bukaHalaman(location.hash.slice(1)); loadData(); };
     </script>
 </body>
 </html>
